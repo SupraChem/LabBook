@@ -75,7 +75,7 @@ create policy "files_delete_own" on storage.objects for delete to authenticated
   using (bucket_id = 'files' and (storage.foldername(name))[1] = auth.uid()::text);
 `;
 let cfg={url:'',key:'',email:'',session:null};try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
-let st={seen:{},cursor:EPOCH,last:0,user:null,nsig:{},tsig:{}},running=false,again=false,status='off',msg='',ready=false;const dl=new Map();
+let st={seen:{},cursor:EPOCH,last:0,user:null,nsig:{},tsig:{},dsig:{}},running=false,again=false,status='off',msg='',ready=false;const dl=new Map();
 const origPut=DB.put,origGet=DB.get,nz=k=>k==null?undefined:k;
 const saveCfg=()=>localStorage.setItem(LS,JSON.stringify(cfg)),saveSt=()=>origPut('kv',st,'sync');
 const configured=()=>!!(cfg.url&&cfg.key),loggedIn=()=>!!(cfg.session&&cfg.session.access_token),base=()=>cfg.url.replace(/\/+$/,'');
@@ -96,6 +96,7 @@ async function collect(){const out=[],seen=st.seen,live=new Set(),files=await DB
  S.refs.forEach(r=>{const k='ref:'+r.id;live.add(k);if(!r.updated)r.updated=r.added||Date.now();if(seen[k]!==r.updated)out.push({kind:'ref',id:r.id,updated:r.updated,data:r})});
  S.meta.nodes.forEach(n=>{const k='node:'+n.id;live.add(k);const sig=JSON.stringify({...n,open:0,updated:0});if(st.nsig[n.id]!==undefined&&st.nsig[n.id]!==sig){n.updated=Date.now();mut=true}else if(!n.updated){n.updated=n.created||1;mut=true}st.nsig[n.id]=sig;if(seen[k]!==n.updated){const d={...n};delete d.open;out.push({kind:'node',id:n.id,updated:n.updated,data:d})}});
  (S.meta.tpls||[]).forEach(t=>{const k='tpl:'+t.id;live.add(k);const sig=JSON.stringify({...t,updated:0});if(st.tsig[t.id]!==undefined&&st.tsig[t.id]!==sig){t.updated=Date.now();mut=true}else if(!t.updated){t.updated=Date.now();mut=true}st.tsig[t.id]=sig;if(seen[k]!==t.updated)out.push({kind:'tpl',id:t.id,updated:t.updated,data:t})});
+ (S.meta.dsets||[]).forEach(t=>{const k='ds:'+t.id;live.add(k);const sig=JSON.stringify({...t,updated:0});if(st.dsig[t.id]!==undefined&&st.dsig[t.id]!==sig){t.updated=Date.now();mut=true}else if(!t.updated){t.updated=Date.now();mut=true}st.dsig[t.id]=sig;if(seen[k]!==t.updated)out.push({kind:'ds',id:t.id,updated:t.updated,data:t})});
  files.forEach(f=>{const k='file:'+f.id,u=f.updated||f.added;live.add(k);if(seen[k]!==u){const d={...f};delete d.blob;delete d.remote;delete d.stored;out.push({kind:'file',id:f.id,updated:u,data:d,_f:f})}});
  const gone=Object.keys(seen).filter(k=>!live.has(k));
  if(gone.length>10&&gone.length>Object.keys(seen).length*.5){throw new Error('Faltan muchos elementos locales ('+gone.length+'): no se borrará nada en la nube. Usa «Re-sincronizar todo» para restaurarlos.')}
@@ -113,14 +114,16 @@ async function apply(r){const key=r.kind+':'+r.id,R={remote:true},seen=st.seen;
  if(r.deleted){let had=false;if(r.kind=='page'){had=S.pages.delete(r.id);await DB.del('pages',r.id)}else if(r.kind=='ref'){had=S.refs.delete(r.id);await DB.del('refs',r.id)}
   else if(r.kind=='node'){const n=S.meta.nodes.length;S.meta.nodes=S.meta.nodes.filter(x=>x.id!=r.id);had=n!=S.meta.nodes.length;if(had)await DB.put('kv',S.meta,'meta',R)}
   else if(r.kind=='tpl'){const n=(S.meta.tpls||[]).length;S.meta.tpls=(S.meta.tpls||[]).filter(x=>x.id!=r.id);had=n!=S.meta.tpls.length;if(had)await DB.put('kv',S.meta,'meta',R)}
+  else if(r.kind=='ds'){const n=(S.meta.dsets||[]).length;S.meta.dsets=(S.meta.dsets||[]).filter(x=>x.id!=r.id);had=n!=S.meta.dsets.length;if(had)await DB.put('kv',S.meta,'meta',R)}
   else if(r.kind=='file'){const f=await origGet('files',r.id);if(f){await DB.del('files',r.id);S.urls&&S.urls.delete(r.id);had=true}}delete seen[key];return had}
  const d=r.data;if(!d)return false;
- const exists=r.kind=='page'?S.pages.has(r.id):r.kind=='ref'?S.refs.has(r.id):r.kind=='node'?S.meta.nodes.some(x=>x.id==r.id):r.kind=='tpl'?(S.meta.tpls||[]).some(t=>t.id==r.id):!!(await origGet('files',r.id));
+ const exists=r.kind=='page'?S.pages.has(r.id):r.kind=='ref'?S.refs.has(r.id):r.kind=='node'?S.meta.nodes.some(x=>x.id==r.id):r.kind=='tpl'?(S.meta.tpls||[]).some(t=>t.id==r.id):r.kind=='ds'?(S.meta.dsets||[]).some(t=>t.id==r.id):!!(await origGet('files',r.id));
  if(!exists&&seen[key]!==undefined&&r.updated<=seen[key])return false;
  if(r.kind=='page'){const l=S.pages.get(r.id);if(newer(l,r.updated)){if(l.updated===r.updated)seen[key]=r.updated;return false}if(l&&seen[key]!==l.updated&&typeof snapshot=='function')await snapshot(l,'antes de sincronizar');d.updated=r.updated;S.pages.set(r.id,d);await DB.put('pages',d,null,R);seen[key]=r.updated;if(S.meta.cur.page==r.id)S.__remoteCur=true;return true}
  if(r.kind=='ref'){const l=S.refs.get(r.id);if(newer(l,r.updated)){if(l.updated===r.updated)seen[key]=r.updated;return false}d.updated=r.updated;S.refs.set(r.id,d);await DB.put('refs',d,null,R);seen[key]=r.updated;return true}
  if(r.kind=='node'){const l=S.meta.nodes.find(x=>x.id==r.id);if(newer(l,r.updated)){if(l.updated===r.updated)seen[key]=r.updated;return false}d.updated=r.updated;let m;if(l){const open=l.open;Object.assign(l,d);l.open=open;m=l}else{m={...d,open:true};S.meta.nodes.push(m)}st.nsig[r.id]=JSON.stringify({...m,open:0,updated:0});seen[key]=r.updated;await DB.put('kv',S.meta,'meta',R);return true}
  if(r.kind=='tpl'){S.meta.tpls=S.meta.tpls||[];const l=S.meta.tpls.find(t=>t.id==r.id);if(newer(l,r.updated)){if(l.updated===r.updated)seen[key]=r.updated;return false}d.updated=r.updated;let m=d;if(l){Object.assign(l,d);m=l}else S.meta.tpls.push(d);st.tsig[r.id]=JSON.stringify({...m,updated:0});seen[key]=r.updated;await DB.put('kv',S.meta,'meta',R);return true}
+ if(r.kind=='ds'){S.meta.dsets=S.meta.dsets||[];const l=S.meta.dsets.find(t=>t.id==r.id);if(newer(l,r.updated)){if(l.updated===r.updated)seen[key]=r.updated;return false}d.updated=r.updated;let m=d;if(l){Object.assign(l,d);m=l}else S.meta.dsets.push(d);st.dsig[r.id]=JSON.stringify({...m,updated:0});seen[key]=r.updated;await DB.put('kv',S.meta,'meta',R);return true}
  if(r.kind=='file'){const l=await origGet('files',r.id);if(newer(l,r.updated)){if((l.updated||l.added)===r.updated)seen[key]=r.updated;return false}const rec=Object.assign({},l||{},d,{updated:r.updated});if(!l){rec.blob=null;rec.remote=true;rec.stored=true}else rec.stored=l.stored;await DB.put('files',rec,null,R);seen[key]=r.updated;return true}
  return false}
 async function pull(tk){let changed=false,loops=0;while(loops++<400){const rows=await req(`/rest/v1/items?select=*&synced_at=gte.${encodeURIComponent(st.cursor)}&order=synced_at.asc&limit=500`,{token:tk});if(!rows||!rows.length)break;

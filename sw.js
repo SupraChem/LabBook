@@ -1,5 +1,5 @@
-// Service worker del Cuaderno científico: funciona sin conexión, se actualiza solo y agrega los complementos (sync.js y features.js).
-const CACHE='cuaderno-v5',ADD=['sync.js','features.js'];
+// Service worker del Cuaderno científico: funciona sin conexión, se actualiza solo y agrega los complementos (sync.js, features.js y datos.js).
+const CACHE='cuaderno-v6',ADD=['sync.js','features.js','datos.js'];
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function inject(res){const ct=res.headers.get('content-type')||'';if(!ct.includes('text/html'))return res;const t=await res.clone().text();let add='';ADD.forEach(f=>{if(!t.includes('src="'+f+'"'))add+='<script src="'+f+'"></script>'});if(!add)return res;
