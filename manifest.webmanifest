@@ -1,0 +1,30 @@
+{
+ "name": "Cuaderno cient\u00edfico",
+ "short_name": "Cuaderno",
+ "description": "Bit\u00e1cora de laboratorio con datos, gr\u00e1ficos, archivos y referencias",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f2f2f7",
+ "theme_color": "#007aff",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

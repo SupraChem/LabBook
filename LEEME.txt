@@ -1,0 +1,4 @@
+Cuaderno científico
+
+Sube esta carpeta completa («cuaderno») a la raíz de tu repositorio de GitHub.
+URL resultante: https://suprachem.github.io/Colour-Scale/cuaderno/
