@@ -91,6 +91,7 @@ async function signIn(email,pw){const j=await req('/auth/v1/token?grant_type=pas
 async function signUp(email,pw){const j=await req('/auth/v1/signup',{method:'POST',body:{email,password:pw}});cfg.email=email;saveCfg();if(j&&j.access_token){setSession(j);kick();return true}return false}
 function signOut(){cfg.session=null;saveCfg();status='off';paint()}
 async function token(){if(!loggedIn())throw Object.assign(new Error('Sin sesión'),{status:401});const s=cfg.session;if(s.expires_at-60000<Date.now()){const j=await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}});setSession(j)}return cfg.session.access_token}
+let massAsked=null;async function massOk(gone){const key=gone.length+':'+gone.slice(0,3).join();if(massAsked&&massAsked.key==key&&Date.now()-massAsked.t<120000)return massAsked.ok;const kinds={};gone.forEach(k=>{const t=k.split(':')[0];kinds[t]=(kinds[t]||0)+1});const txt=Object.entries(kinds).map(([k,n])=>n+' '+k).join(', ');const ok=confirm('Este dispositivo ya no tiene '+gone.length+' elementos que estaban sincronizados ('+txt+').\n\n¿Los borraste a propósito?\nAceptar = borrarlos también en la nube y en tus otros dispositivos.\nCancelar = no borrar nada en la nube (puedes restaurarlos con «Re-sincronizar todo»).');massAsked={key,ok,t:Date.now()};return ok}
 async function collect(){const out=[],seen=st.seen,live=new Set(),files=await DB.all('files');let mut=false;
  S.pages.forEach(p=>{const k='page:'+p.id;live.add(k);if(!p.updated)p.updated=p.created||Date.now();if(seen[k]!==p.updated)out.push({kind:'page',id:p.id,updated:p.updated,data:p})});
  S.refs.forEach(r=>{const k='ref:'+r.id;live.add(k);if(!r.updated)r.updated=r.added||Date.now();if(seen[k]!==r.updated)out.push({kind:'ref',id:r.id,updated:r.updated,data:r})});
@@ -106,7 +107,7 @@ async function collect(){const out=[],seen=st.seen,live=new Set(),files=await DB
  (S.meta.terms||[]).forEach(t=>{const k='term:'+t.id;live.add(k);const sig=JSON.stringify({...t,updated:0});if(st.termsig[t.id]!==undefined&&st.termsig[t.id]!==sig){t.updated=Date.now();mut=true}else if(!t.updated){t.updated=Date.now();mut=true}st.termsig[t.id]=sig;if(seen[k]!==t.updated)out.push({kind:'term',id:t.id,updated:t.updated,data:t})});
  files.forEach(f=>{const k='file:'+f.id,u=f.updated||f.added;live.add(k);if(seen[k]!==u){const d={...f};delete d.blob;delete d.remote;delete d.stored;out.push({kind:'file',id:f.id,updated:u,data:d,_f:f})}});
  const gone=Object.keys(seen).filter(k=>!live.has(k));
- if(gone.length>10&&gone.length>Object.keys(seen).length*.5){throw new Error('Faltan muchos elementos locales ('+gone.length+'): no se borrará nada en la nube. Usa «Re-sincronizar todo» para restaurarlos.')}
+ if(gone.length>10&&gone.length>Object.keys(seen).length*.5&&!(await massOk(gone))){throw new Error('Faltan muchos elementos locales ('+gone.length+'): no se borrará nada en la nube. Usa «Re-sincronizar todo» para restaurarlos.')}
  gone.forEach(k=>{const i=k.indexOf(':');out.push({kind:k.slice(0,i),id:k.slice(i+1),updated:Date.now(),deleted:true,data:null})});
  if(mut)origPut('kv',S.meta,'meta');return out}
 async function push(tk){const items=await collect();if(!items.length)return 0;const me=cfg.session.user_id;
