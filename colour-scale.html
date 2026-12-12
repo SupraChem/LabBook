@@ -30,7 +30,8 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 .pstrip{display:flex;height:22px;border-radius:4px;overflow:hidden}.pstrip i{flex:1}
 .dark .pal{border-color:#3a4150}#autoLog{margin-top:6px;font-size:.88rem}#autoLog ul{margin:4px 0 0 18px;padding:0}
 #autoLog .box{border:1px solid #2a9d5c;border-radius:8px;padding:8px 12px;background:#2a9d5c14}
-</style></head><body>
+</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}</style>
+</head><body>
 <div class="top"><h1>Generador de escalas de color</h1><div class="row"><button id="theme">🌙 Tema</button><button id="share">🔗 Copiar enlace</button><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="reset">↺ Restablecer</button></div></div>
 
 <fieldset><legend>1. Colores base</legend>
@@ -82,6 +83,13 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <div id="vlist"></div></details>
 <div class="row"><label>Fondo del gráfico:</label><input type="color" id="bg" value="#FFFFFF">
 <label>Umbral de contraste:</label><input type="number" id="thr" value="3" step="0.5" min="1" max="21"></div>
+</fieldset>
+
+<fieldset id="adjBox"><legend>2b. Ajuste global de color</legend>
+<small>Modifica a la vez todos los colores de la escala (en OKLab, sin tocar los colores base). Doble clic en una barra la devuelve a 0.</small>
+<div id="adjGrid"></div>
+<div class="row"><button id="adjReset">↺ Restablecer ajustes</button><button id="adjBake" title="Aplica el ajuste a los colores base y deja las barras en 0">📌 Fijar en los colores base</button><label><input type="checkbox" id="adjCmpOn" checked> Mostrar antes / después</label></div>
+<div id="adjCmp"></div>
 </fieldset>
 
 <div class="strip big" id="strip"></div>
@@ -174,6 +182,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <button id="copyPy">Lista Python</button><button id="copyMpl">Código matplotlib</button>
 <button id="copyOrigin">Texto para Origin/Prism (R G B)</button>
 <button id="copyR">Vector R / ggplot2</button><button id="copyCss">Variables CSS</button><button id="copyJson">JSON</button></div>
+<div class="row"><button id="dlGpl">⬇ Paleta .gpl (GIMP / Inkscape)</button><button id="dlAse">⬇ Paleta .ase (Adobe)</button><button id="dlCsv">⬇ Tabla .csv (HEX, RGB, HSL)</button><small>Tip: haz clic en un color de la barra para copiar su HEX.</small></div>
 <div class="row"><button id="copyGrad">Degradado CSS</button><button id="copyCpt">Paleta GMT (.cpt)</button><button id="dlLut">LUT ImageJ (.lut, 256)</button><button id="copyMat">MATLAB</button><button id="copyMplC">matplotlib continuo</button><button id="copyCap">Leyenda sugerida (EN)</button><button id="copyPy2">Script Python (matplotlib) de curvas</button></div>
 <div class="row"><button id="csv">CSV</button><button id="svgBar">Barra de color (SVG)</button>
 <button id="gpl">Paleta GIMP/Inkscape (.gpl)</button><button id="aseBtn">Paleta Adobe (.ase)</button></div>
@@ -188,7 +197,7 @@ const CB={"Protanopía":[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[
 "Deuteranopía":[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]],
 "Tritanopía":[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.303900]]};
 const $=id=>document.getElementById(id);
-let stops=["#000000","#2EBDE0"],cols=[],exact=null;
+let stops=["#000000","#2EBDE0"],cols=[],exact=null,colsRaw=[],noSnap=false,ADJ={br:0,ct:0,sa:0,hu:0,tp:0};
 const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
 const h2r=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const r2h=c=>'#'+c.map(v=>Math.round(clamp(v)).toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -220,7 +229,7 @@ return A.map((v,j)=>v+(B[j]-v)*f)}
 function simCB(c,m){const[r,g,b]=c.map(s2l);return m.map(row=>l2s(clamp(row[0]*r+row[1]*g+row[2]*b,0,1)))}
 const gray=c=>{const y=l2s(lum(c));return[y,y,y]};
 const label=i=>{if(DATA&&DATA.names&&DATA.names.length==cols.length)return DATA.names[i];return valStr(i,'')};
-function compute(){
+function compute0(){
 if(exact){cols=exact.map(h2r)}else{
 const n=clamp(+$('n').value||2,2,256),tr=(+$('trim').value||0)/100,sp=$('space').value,g=+$('gamma').value||1;
 const refB=$('refBlack').checked;cols=[];
@@ -232,7 +241,7 @@ if($('rev').checked){cols.reverse()}}}
 function update(){
 compute();const bg=h2r($('bg').value),thr=+$('thr').value;
 const hex=cols.map(r2h);
-$('strip').innerHTML=hex.map(h=>`<div style="background:${h}"></div>`).join('');
+$('strip').innerHTML=hex.map(h=>`<div style="background:${h}" data-h="${h}" title="${h} · clic para copiar"></div>`).join('');adjCompare();
 const bad=cols.map((c,i)=>contrast(c,bg)<thr?i+1:null).filter(x=>x);
 $('warnRow').innerHTML=bad.length?`<span class="warn">⚠ ${bad.length} color(es) con contraste &lt; ${thr}:1 sobre el fondo (trazas ${bad.join(', ')})</span>`:`<span class="ok">✔ Todos los colores superan ${thr}:1 de contraste sobre el fondo</span>`;
 $('tb').innerHTML=cols.map((c,i)=>{const hs=toHSL(c),ct=contrast(c,bg);
@@ -374,12 +383,12 @@ $('stat').innerHTML=`<div>Rango de L*<b>${Math.min(...Ls).toFixed(0)} → ${Math
 ${(()=>{const mnOf=a=>{let m=Infinity;for(let i=1;i<a.length;i++)m=Math.min(m,dE(a[i-1],a[i]));return m};
 const f=v=>isFinite(v)?v.toFixed(1):'–';const dd=mnOf(cols.map(c=>simCB(c,CB['Deuteranopía']))),pp=mnOf(cols.map(c=>simCB(c,CB['Protanopía']))),tt=mnOf(cols.map(c=>simCB(c,CB['Tritanopía']))),gg=mnOf(cols.map(gray));
 const k=v=>v<2?'warn':'ok';return `<div>ΔE mín. deuteranopía<b class="${k(dd)}">${f(dd)}</b></div><div>ΔE mín. protanopía<b class="${k(pp)}">${f(pp)}</b></div><div>ΔE mín. tritanopía<b class="${k(tt)}">${f(tt)}</b></div><div>ΔE mín. escala de grises<b class="${k(gg)}">${f(gg)}</b></div>`})()}`}
-function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV}}
+function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV,ad:ADJ}}
 let ex=null;
 function saveHash(){ex=exact;try{history.replaceState(null,'','#'+btoa(unescape(encodeURIComponent(JSON.stringify(stateObj())))))}catch(e){}}
 function loadHash(){if(!location.hash.length>1&&!location.hash)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
 stops=o.s;$('n').value=o.n;$('space').value=o.sp;$('trim').value=o.t;$('gamma').value=o.g;$('refBlack').checked=o.rb;$('rev').checked=o.rv;
-$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);if(o.cv)CV=o.cv}catch(e){}}
+$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);if(o.cv)CV=o.cv;if(o.ad)ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},o.ad)}catch(e){}}
 $('share').onclick=()=>{saveHash();copy(location.href);$('share').textContent='✔ Copiado';setTimeout(()=>$('share').textContent='🔗 Copiar enlace',1500)};
 $('reset').onclick=()=>{history.replaceState(null,'','#');location.reload()};
 $('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'d':'l');
@@ -409,8 +418,8 @@ const dlBlob=(name,data,type)=>{const a=document.createElement('a');a.href=URL.c
 $('dlPng').onclick=()=>{const c=document.createElement('canvas');drawCanvas(c,geom(),3);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='grafico_escala.png';a.click()};
 $('dlSvg').onclick=()=>dlBlob('grafico_escala.svg',plotSVG(),'image/svg+xml');
 let hist=[],hi=-1;
-function snap(){const s=JSON.stringify([stops,exact]);if(s!==hist[hi]){hist=hist.slice(0,hi+1);hist.push(s);hi=hist.length-1;if(hist.length>100){hist.shift();hi--}}}
-function restore(){const[s,e]=JSON.parse(hist[hi]);stops=s;exact=e;if(e)$('n').value=e.length;renderStops();update()}
+function snap(){if(noSnap)return;const s=JSON.stringify([stops,exact,ADJ]);if(s!==hist[hi]){hist=hist.slice(0,hi+1);hist.push(s);hi=hist.length-1;if(hist.length>100){hist.shift();hi--}}}
+function restore(){const[s,e,ad]=JSON.parse(hist[hi]);stops=s;exact=e;if(ad){ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},ad);adjSync()}if(e)$('n').value=e.length;renderStops();update()}
 $('undo').onclick=()=>{if(hi>0){hi--;restore()}};$('redo').onclick=()=>{if(hi<hist.length-1){hi++;restore()}};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key=='z'){e.preventDefault();$('undo').click()}if(e.key=='y'){e.preventDefault();$('redo').click()}}});
 
@@ -879,7 +888,51 @@ $('vmode').addEventListener('change',()=>{if($('vmode').value=='custom'&&!CV.len
 (()=>{const u=$('unit').value,o=[...$('unitSel').options].find(x=>x.value==u||x.text==u);if(o)$('unitSel').value=o.value})();
 
 if(localStorage.getItem('theme')=='d')document.body.classList.add('dark');
-loadHash();
+
+/* ===== Ajuste global de color (brillo, contraste, saturación, tono, temperatura) ===== */
+const ADJ0={br:0,ct:0,sa:0,hu:0,tp:0};
+const ADJDEF=[['br','Brillo',-100,100,'linear-gradient(90deg,#000,#fff)'],['ct','Contraste',-50,100,'linear-gradient(90deg,#888,#000 50%,#fff)'],['sa','Saturación',-100,100,'linear-gradient(90deg,#999,#e0245e)'],['hu','Tono (°)',-180,180,'linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)'],['tp','Temperatura',-100,100,'linear-gradient(90deg,#4aa3ff,#eee,#ff9a3c)']];
+const adjActive=()=>Object.keys(ADJ0).some(k=>+ADJ[k]!==0);
+function adjColor(c){if($('refBlack').checked&&c[0]==0&&c[1]==0&&c[2]==0)return c;
+let[L,a,b]=toOK(c);const{br,ct,sa,hu,tp}=ADJ;
+if(+tp){a+=tp/100*.025;b+=tp/100*.06}
+if(+hu){const r=hu*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);[a,b]=[a*cs-b*sn,a*sn+b*cs]}
+if(+sa){const k=Math.max(0,1+sa/100);a*=k;b*=k}
+if(+ct)L=.6+(L-.6)*(1+ct/100);
+if(+br)L=br>0?L+(1-L)*br/100:L*(1+br/100);
+return okClip([clamp(L,0,1),a,b])}
+function compute(){compute0();colsRaw=cols.map(c=>c.slice());if(adjActive())cols=cols.map(adjColor)}
+function adjCompare(){const el=$('adjCmp');if(!el)return;const on=$('adjCmpOn').checked&&adjActive();
+const st=a=>`<div class="strip">${a.map(c=>`<div style="background:${r2h(c)}"></div>`).join('')}</div>`;
+el.innerHTML=on?`<small>Antes</small>${st(colsRaw)}<small>Después</small>${st(cols)}`:''}
+let adjRaf=0;
+function adjRun(final){ADJ.br=+$('adjbr').value;['br','ct','sa','hu','tp'].forEach(k=>ADJ[k]=+$('adj'+k).value);
+if(final){update()}else{noSnap=true;update();noSnap=false}}
+function adjSync(){if(!$('adjGrid'))return;ADJDEF.forEach(([k])=>{$('adj'+k).value=ADJ[k];$('adjn'+k).value=ADJ[k]})}
+(function(){const g=$('adjGrid');g.innerHTML=ADJDEF.map(([k,l,mn,mx,bgc])=>`<div><div class="adjr"><label for="adj${k}">${l}</label><input type="range" id="adj${k}" min="${mn}" max="${mx}" step="1" value="0"><input type="number" id="adjn${k}" min="${mn}" max="${mx}" value="0"><span></span><div class="tr" style="background:${bgc}"></div></div></div>`).join('');
+ADJDEF.forEach(([k,l,mn,mx])=>{const r=$('adj'+k),nb=$('adjn'+k);
+r.addEventListener('input',()=>{nb.value=r.value;cancelAnimationFrame(adjRaf);adjRaf=requestAnimationFrame(()=>adjRun(false))});
+r.addEventListener('change',()=>adjRun(true));
+r.addEventListener('dblclick',()=>{r.value=0;nb.value=0;adjRun(true)});
+nb.addEventListener('change',()=>{const v=clamp(+nb.value||0,mn,mx);nb.value=v;r.value=v;adjRun(true)})});
+$('adjCmpOn').addEventListener('change',adjCompare);
+$('adjReset').onclick=()=>{ADJ=Object.assign({},ADJ0);adjSync();update()};
+$('adjBake').onclick=()=>{if(!adjActive())return;if(exact){exact=cols.map(r2h);stops=[...exact]}else{stops=stops.map(h=>r2h(adjColor(h2r(h))))}
+ADJ=Object.assign({},ADJ0);adjSync();renderStops();update()};
+const _ai=autoImprove;$('auto').onclick=()=>{const keep=ADJ;ADJ=Object.assign({},ADJ0);try{_ai()}finally{ADJ=keep;update()}};
+$('strip').addEventListener('click',e=>{const h=e.target.dataset&&e.target.dataset.h;if(!h)return;copy(h);e.target.classList.remove('flash');void e.target.offsetWidth;e.target.classList.add('flash');
+const w=$('warnRow'),old=w.innerHTML;w.innerHTML=`<span class="ok">✔ ${h} copiado</span>`;setTimeout(()=>{if(w.innerHTML.includes('copiado'))w.innerHTML=old},1100)});
+const nm=()=>'escala_'+cols.length;
+$('dlGpl').onclick=()=>dlBlob(nm()+'.gpl','GIMP Palette\nName: Escala de color\nColumns: 0\n#\n'+cols.map((c,i)=>`${String(c[0]).padStart(3)} ${String(c[1]).padStart(3)} ${String(c[2]).padStart(3)}\t${r2h(c)} (${i+1})`).join('\n')+'\n','text/plain');
+$('dlCsv').onclick=()=>dlBlob(nm()+'.csv','n,etiqueta,hex,R,G,B,H,S,L\n'+cols.map((c,i)=>{const hs=toHSL(c);return [i+1,'"'+String(label(i)).replace(/"/g,'""')+'"',r2h(c),c[0],c[1],c[2],Math.round(hs[0]),Math.round(hs[1]*100),Math.round(hs[2]*100)].join(',')}).join('\n')+'\n','text/csv');
+$('dlAse').onclick=()=>{const parts=[];const u16=v=>[v>>8&255,v&255],u32=v=>[v>>>24&255,v>>16&255,v>>8&255,v&255],f32=v=>{const b=new DataView(new ArrayBuffer(4));b.setFloat32(0,v,false);return[...new Uint8Array(b.buffer)]};
+const out=[...'ASEF'].map(ch=>ch.charCodeAt(0)).concat(u16(1),u16(0),u32(cols.length));
+cols.forEach((c,i)=>{const name=r2h(c),nb=[];[...name].forEach(ch=>nb.push(...u16(ch.charCodeAt(0))));nb.push(0,0);
+const body=[...u16(name.length+1),...nb,...[...'RGB '].map(ch=>ch.charCodeAt(0)),...f32(c[0]/255),...f32(c[1]/255),...f32(c[2]/255),...u16(2)];
+out.push(...u16(1),...u32(body.length),...body)});dlBlob(nm()+'.ase',new Uint8Array(out),'application/octet-stream')};
+adjSync()})();
+
+loadHash();adjSync();
 
 refreshSaved();renderStops();update();
 </script></body></html>
