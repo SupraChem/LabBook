@@ -1,9 +1,10 @@
 // Service worker del Cuaderno científico: funciona sin conexión, se actualiza solo y agrega el complemento de sincronización (sync.js).
-const CACHE='cuaderno-v3';
+const CACHE='cuaderno-v4';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-async function inject(res){const ct=res.headers.get('content-type')||'';if(!ct.includes('text/html'))return res;const t=await res.clone().text();if(t.includes('sync.js'))return res;
- return new Response(t.replace('</body>','<script src="sync.js"></script></body>'),{status:res.status,statusText:res.statusText,headers:res.headers})}
+async function inject(res){const ct=res.headers.get('content-type')||'';if(!ct.includes('text/html'))return res;const t=await res.clone().text();if(t.includes('src="sync.js"'))return res;
+ const i=t.lastIndexOf('</body>');if(i<0)return res;
+ return new Response(t.slice(0,i)+'<script src="sync.js"></script>'+t.slice(i),{status:res.status,statusText:res.statusText,headers:res.headers})}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.origin!==location.origin&&u.hostname!=='cdn.jsdelivr.net')return;
  const isDoc=r.mode==='navigate'||r.destination==='document';
