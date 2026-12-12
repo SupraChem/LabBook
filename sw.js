@@ -1,10 +1,10 @@
-// Service worker del Cuaderno científico: funciona sin conexión, se actualiza solo y agrega el complemento de sincronización (sync.js).
-const CACHE='cuaderno-v4';
+// Service worker del Cuaderno científico: funciona sin conexión, se actualiza solo y agrega los complementos (sync.js y features.js).
+const CACHE='cuaderno-v5',ADD=['sync.js','features.js'];
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-async function inject(res){const ct=res.headers.get('content-type')||'';if(!ct.includes('text/html'))return res;const t=await res.clone().text();if(t.includes('src="sync.js"'))return res;
+async function inject(res){const ct=res.headers.get('content-type')||'';if(!ct.includes('text/html'))return res;const t=await res.clone().text();let add='';ADD.forEach(f=>{if(!t.includes('src="'+f+'"'))add+='<script src="'+f+'"></script>'});if(!add)return res;
  const i=t.lastIndexOf('</body>');if(i<0)return res;
- return new Response(t.slice(0,i)+'<script src="sync.js"></script>'+t.slice(i),{status:res.status,statusText:res.statusText,headers:res.headers})}
+ return new Response(t.slice(0,i)+add+t.slice(i),{status:res.status,statusText:res.statusText,headers:res.headers})}
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(u.origin!==location.origin&&u.hostname!=='cdn.jsdelivr.net')return;
  const isDoc=r.mode==='navigate'||r.destination==='document';
