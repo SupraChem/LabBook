@@ -52,9 +52,14 @@ begin
   get diagnostics n = row_count;
   return n;
 end $$;
-grant execute on function public.push_items(jsonb) to authenticated;
 
--- 5) Almacenamiento privado para fotos, PDF y otros archivos (una carpeta por usuario)
+-- 5) Permisos para las cuentas con sesión iniciada (Supabase ya no los concede solo en tablas nuevas)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+grant execute on function public.push_items(jsonb) to authenticated;
+notify pgrst, 'reload schema';
+
+-- 6) Almacenamiento privado para fotos, PDF y otros archivos (una carpeta por usuario)
 insert into storage.buckets (id, name, public) values ('files', 'files', false)
 on conflict (id) do nothing;
 drop policy if exists "files_select_own" on storage.objects;
