@@ -30,7 +30,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 .pstrip{display:flex;height:22px;border-radius:4px;overflow:hidden}.pstrip i{flex:1}
 .dark .pal{border-color:#3a4150}#autoLog{margin-top:6px;font-size:.88rem}#autoLog ul{margin:4px 0 0 18px;padding:0}
 #autoLog .box{border:1px solid #2a9d5c;border-radius:8px;padding:8px 12px;background:#2a9d5c14}
-</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}.gf,.gf2{padding:3px 10px;border-radius:999px}.gf.on,.gf2.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}.pinrow select,.pinrow input[type=text]{padding:4px}.gsub{font-size:.8rem;font-weight:600;margin:10px 0 3px;color:#556}.dark .gsub{color:#a5adbb}#extNote,#takeNote{display:block;margin-top:2px}</style>
+</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}.gf,.gf2{padding:3px 10px;border-radius:999px}.gf.on,.gf2.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}.pinrow select,.pinrow input[type=text]{padding:4px}.gsub{font-size:.8rem;font-weight:600;margin:10px 0 3px;color:#556}.dark .gsub{color:#a5adbb}#extNote,#takeNote{display:block;margin-top:2px}#strip div.pin{outline:2px dashed #fffa;outline-offset:-5px}</style>
 </head><body>
 <div class="top"><h1>Generador de escalas de color</h1><div class="row"><button id="theme">🌙 Tema</button><button id="share">🔗 Copiar enlace</button><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="reset">↺ Restablecer</button></div></div>
 
@@ -68,6 +68,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <label><input type="checkbox" id="refBlack"> Primera traza fija en negro (atajo)</label></div>
 <details id="pinBox" open style="margin:6px 0"><summary><b>Colores fijos (fuera de la progresión)</b></summary>
 <small>Fija colores en posiciones concretas (por ejemplo, negro en la primera traza). La progresión se genera solo con las trazas restantes y los fijos no se tocan con el ajuste global.</small>
+<label style="display:block;margin:4px 0"><input type="checkbox" id="pinTrim" checked> Quitar de la progresión los tonos parecidos a los fijos (ΔE &lt; <input type="number" id="pinTh" value="15" min="2" max="40" style="width:56px">)</label>
 <div id="pinList"></div>
 <div class="row"><button id="addPin">+ Fijar un color</button><button id="pinBlack">Negro en la primera</button><button id="pinGrayLast">Gris en la última</button><label>o fijar el color actual de la traza n.º</label><input type="number" id="pinFrom" min="1" value="1" style="width:60px"><button id="pinFromBtn">Fijar</button></div></details>
 <div class="row"><label>Etiquetas:</label>
@@ -159,7 +160,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <div class="row"><label>Tipo:</label><select id="bMode"><option value="discrete">Por divisiones (bloques)</option><option value="continuous">Degradado continuo</option></select>
 <label>Orientación:</label><select id="bOri"><option value="h">Horizontal</option><option value="v">Vertical</option></select>
 <label>Largo (mm):</label><input type="number" id="bW" value="60" min="5" max="300"><label>Grosor (mm):</label><input type="number" id="bH" value="6" min="1" max="100" step="0.5">
-<label><input type="checkbox" id="bFlip"> Invertir dirección</label></div>
+<label><input type="checkbox" id="bFlip"> Invertir dirección</label><label title="Por defecto la barra muestra solo la progresión, sin los colores fijos"><input type="checkbox" id="bPin"> Incluir colores fijos en la barra</label></div>
 <div class="row"><label><input type="checkbox" id="bLines"> Líneas entre divisiones</label><label>Color:</label><input type="color" id="bLineC" value="#000000"><label>Grosor (pt):</label><input type="number" id="bLineW" value="0.5" min="0.1" max="6" step="0.1">
 <label>Estilo:</label><select id="bLineS"><option value="solid">Continua</option><option value="dash">Guiones</option><option value="dot">Puntos</option></select>
 <label>Separación (pt):</label><input type="number" id="bGap" value="0" min="0" max="20" step="0.5"></div>
@@ -181,7 +182,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <fieldset><legend>6. Análisis de uniformidad</legend>
 <canvas id="lcv" width="900" height="200"></canvas>
 <div class="stat" id="stat"></div>
-<small>L* de CIELAB por paso: una escala secuencial buena crece de forma monótona. ΔE es la diferencia perceptual (OKLab ×100) entre colores consecutivos; valores &lt; 2 son difíciles de distinguir.</small>
+<small>L* de CIELAB por paso: una escala secuencial buena crece de forma monótona. ΔE es la diferencia perceptual (OKLab ×100) entre colores consecutivos; valores &lt; 2 son difíciles de distinguir. Los colores fijos no se incluyen en este análisis ni en la barra de color.</small>
 </fieldset>
 
 <fieldset><legend>7. Exportar la escala</legend>
@@ -236,6 +237,8 @@ return A.map((v,j)=>v+(B[j]-v)*f)}
 function simCB(c,m){const[r,g,b]=c.map(s2l);return m.map(row=>l2s(clamp(row[0]*r+row[1]*g+row[2]*b,0,1)))}
 const gray=c=>{const y=l2s(lum(c));return[y,y,y]};
 const label=i=>{if(DATA&&DATA.names&&DATA.names.length==cols.length)return DATA.names[i];return valStr(i,'')};
+const progIdx=()=>{const a=cols.map((c,i)=>i).filter(i=>!pinSet.has(i));return a.length?a:cols.map((c,i)=>i)};
+const progCols=()=>{const a=progIdx();return (a.length>=2?a:cols.map((c,i)=>i)).map(i=>cols[i])};
 function slotPins(n){const list=[];if($('refBlack').checked&&!pins.some(p=>p.pos=='first'))list.push({pos:'first',c:'#000000'});pins.forEach(p=>{if(p&&valid(p.c))list.push(p)});const used=new Map(),free=s=>s>=0&&s<n&&!used.has(s);
 for(const p of list){if(used.size>=n)break;let s=p.pos=='first'?0:p.pos=='last'?n-1:clamp((Math.round(+p.i)||1)-1,0,n-1);if(!free(s)){let f=-1;for(let d=1;d<n&&f<0;d++){const a=p.pos=='last'?[s-d,s+d]:[s+d,s-d];const r=a.find(free);if(r!==undefined)f=r}s=f}if(s>=0)used.set(s,r2h(h2r(p.c.startsWith('#')?p.c:'#'+p.c)))}return used}
 function compute0(){
@@ -243,26 +246,30 @@ pinSet=new Set();
 if(exact){cols=exact.map(h2r)}else{
 const n=clamp(+$('n').value||2,2,256),tr=(+$('trim').value||0)/100,sp=$('space').value,g=+$('gamma').value||1;
 const P=slotPins(n),m=n-P.size,gen=[];pinSet=new Set(P.keys());
-const arc=$('equi').checked&&m>1?buildArc(sp,tr):null;
-for(let i=0;i<m;i++){const t=m==1?0:i/(m-1),u=Math.pow(t,g);gen.push(interp(arc?arcT(arc,u):u*(1-tr),sp).map(v=>Math.round(clamp(v))))}
+const[tS,tE]=pinSpan(sp,P,n),arc=$('equi').checked&&m>1?buildArc(sp,tr,tS,tE):null;
+for(let i=0;i<m;i++){const t=m==1?0:i/(m-1),u=Math.pow(t,g);gen.push(interp(arc?arcT(arc,u):tS+u*(1-tr)*(tE-tS),sp).map(v=>Math.round(clamp(v))))}
 if($('rev').checked)gen.reverse();
 cols=[];let gi=0;for(let s=0;s<n;s++)cols.push(P.has(s)?h2r(P.get(s)):gen[gi++])}}
 function update(){
 compute();const bg=h2r($('bg').value),thr=+$('thr').value;
 const hex=cols.map(r2h);
-$('strip').innerHTML=hex.map(h=>`<div style="background:${h}" data-h="${h}" title="${h} · clic para copiar"></div>`).join('');adjCompare();
+$('strip').innerHTML=hex.map((h,i)=>`<div class="${pinSet.has(i)?'pin':''}" style="background:${h}" data-h="${h}" title="${h}${pinSet.has(i)?' · fijo (fuera de la progresión)':''} · clic para copiar"></div>`).join('');adjCompare();
 const bad=cols.map((c,i)=>contrast(c,bg)<thr?i+1:null).filter(x=>x);
 $('warnRow').innerHTML=bad.length?`<span class="warn">⚠ ${bad.length} color(es) con contraste &lt; ${thr}:1 sobre el fondo (trazas ${bad.join(', ')})</span>`:`<span class="ok">✔ Todos los colores superan ${thr}:1 de contraste sobre el fondo</span>`;
 $('tb').innerHTML=cols.map((c,i)=>{const hs=toHSL(c),ct=contrast(c,bg);
-return`<tr><td>${i+1}</td><td class="sw" style="background:${hex[i]}"></td><td>${label(i)}</td><td>${c.join(', ')}</td><td><code>${hex[i]}</code></td><td>${Math.round(hs[0])}°, ${Math.round(hs[1]*100)}%, ${Math.round(hs[2]*100)}%</td><td class="${ct<thr?'warn':''}">${ct.toFixed(2)}</td></tr>`}).join('');
+return`<tr><td>${i+1}</td><td class="sw" style="background:${hex[i]}"></td><td>${label(i)}${pinSet.has(i)?' 📌 fijo':''}</td><td>${c.join(', ')}</td><td><code>${hex[i]}</code></td><td>${Math.round(hs[0])}°, ${Math.round(hs[1]*100)}%, ${Math.round(hs[2]*100)}%</td><td class="${ct<thr?'warn':''}">${ct.toFixed(2)}</td></tr>`}).join('');
 let s='';const strip=a=>`<div class="strip">${a.map(c=>`<div style="background:${r2h(c)}"></div>`).join('')}</div>`;
 s+=`<b>Original</b>${strip(cols)}`;
 for(const k in CB)s+=`<b>${k}</b>${strip(cols.map(c=>simCB(c,CB[k])))}`;
 s+=`<b>Escala de grises</b>${strip(cols.map(gray))}`;$('sims').innerHTML=s;
 syncVList();drawPlot($('cv'));analyze();snap();saveHash()}
 
-function buildArc(sp,tr){const K=400,cum=[0],ts=[0];let prev=interp(0,sp).map(v=>clamp(v));
-for(let k=1;k<=K;k++){const t=k/K*(1-tr),cur=interp(t,sp).map(v=>clamp(v));cum.push(cum[k-1]+dE(prev,cur));ts.push(t);prev=cur}
+function pinSpan(sp,P,n){let tS=0,tE=1;if(!$('pinTrim').checked||!P.size)return[0,1];const TH=Math.max(2,+$('pinTh').value||15),rv=$('rev').checked,f0=P.get(0),fl=P.get(n-1),near=(t,hex)=>dE(interp(t,sp).map(v=>clamp(v)),h2r(hex))<TH;
+const scan=(hex,fromStart)=>{if(!near(fromStart?0:1,hex))return null;for(let k=1;k<=400;k++){const t=fromStart?k/400:1-k/400;if(!near(t,hex))return t}return null};
+if(f0){const r=scan(f0,!rv);if(r!==null){if(rv)tE=r;else tS=r}}if(fl){const r=scan(fl,rv);if(r!==null){if(rv)tS=r;else tE=r}}
+return tE-tS>0.08?[tS,tE]:[0,1]}
+function buildArc(sp,tr,tS=0,tE=1){const K=400,cum=[0],ts=[tS];let prev=interp(tS,sp).map(v=>clamp(v));
+for(let k=1;k<=K;k++){const t=tS+k/K*(1-tr)*(tE-tS),cur=interp(t,sp).map(v=>clamp(v));cum.push(cum[k-1]+dE(prev,cur));ts.push(t);prev=cur}
 return{cum,ts,total:cum[K]}}
 function arcT(a,u){if(a.total<=0)return 0;const target=u*a.total;let lo=0,hi=a.cum.length-1;
 while(hi-lo>1){const mid=(lo+hi)>>1;a.cum[mid]<target?lo=mid:hi=mid}
@@ -380,7 +387,7 @@ dl('escala.ase',new Uint8Array([...hdr,...parts]),'application/octet-stream')};
 $('dlPng').onclick=()=>{const a=document.createElement('a');a.href=$('cv').toDataURL('image/png');a.download='grafico_previa.png';a.click()};
 
 function dE(a,b){const A=toOK(a),B=toOK(b);return 100*Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
-function analyze(){const cv=$('lcv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,L=50,R=20,T=15,B=30,dark=document.body.classList.contains('dark');
+function analyze(){const cols=progCols(),cv=$('lcv'),x=cv.getContext('2d'),W=cv.width,H=cv.height,L=50,R=20,T=15,B=30,dark=document.body.classList.contains('dark');
 const fg=dark?'#e6e8eb':'#222';x.fillStyle=dark?'#14171c':'#fff';x.fillRect(0,0,W,H);
 const Ls=cols.map(c=>toLab(c)[0]),n=Ls.length,pw=W-L-R,ph=H-T-B;
 x.strokeStyle=fg;x.lineWidth=1;x.strokeRect(L,T,pw,ph);x.fillStyle=fg;x.font='12px sans-serif';x.textAlign='right';
@@ -443,7 +450,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTA
 
 
 function okClip([L,a,b]){let s=1,rgb;for(let k=0;k<40;k++){rgb=fromOK([L,a*s,b*s]);if(rgb.every(v=>v>=-.5&&v<=255.5))break;s*=.96}return rgb.map(v=>Math.round(clamp(v)))}
-function metrics(){const bg=h2r($('bg').value),thr=+$('thr').value,n=cols.length,Ls=cols.map(c=>toLab(c)[0]),d=[];for(let i=1;i<n;i++)d.push(dE(cols[i-1],cols[i]));
+function metrics(){const cols=progCols(),bg=h2r($('bg').value),thr=+$('thr').value,n=cols.length,Ls=cols.map(c=>toLab(c)[0]),d=[];for(let i=1;i<n;i++)d.push(dE(cols[i-1],cols[i]));
 const av=d.length?d.reduce((a,b)=>a+b,0)/d.length:0,irr=av>0?Math.sqrt(d.reduce((a,b)=>a+(b-av)**2,0)/d.length)/av*100:0;
 const mono=Ls.every((v,i)=>i==0||v>=Ls[i-1]-.5)||Ls.every((v,i)=>i==0||v<=Ls[i-1]+.5);
 const mn=a=>{let m=Infinity;for(let i=1;i<a.length;i++)m=Math.min(m,dE(a[i-1],a[i]));return m};
@@ -487,7 +494,7 @@ buildGallery();$('gsearch').oninput=e=>buildGallery(e.target.value);
 
 
 /* ===================== MOTOR DE FIGURAS (ops → canvas / SVG / PDF / EPS / TIFF) ===================== */
-const NEWIDS=['vmode','vfill','vStart','vStep','unitSel','unitMode','smM','smWin','smOrd','smPass','smOver','offY','vref','rlab','href','annT','annX','annY','shA','shB','peaks','leg','legPos','tkl','hbins','cvdView','bMid','ctype','msz','ylog','figW','figH','jpre','fontFam','fs','aw','axStyle','grid','minor','boldLab','arrow','norm','yfac','zrev','panel','xmin','xmax','ymin','ymax','dpi','jq','transp','bMode','bOri','bW','bH','bGap','bLines','bLineC','bLineW','bLineS','bOut','bOutC','bOutW','bLab','bK','bType','bDec','bFs','bTitle','bTick','bTickL','bTickW','bFlip'];
+const NEWIDS=['vmode','vfill','vStart','vStep','unitSel','unitMode','smM','smWin','smOrd','smPass','smOver','offY','vref','rlab','href','annT','annX','annY','shA','shB','peaks','leg','legPos','tkl','hbins','cvdView','bMid','ctype','msz','ylog','figW','figH','jpre','fontFam','fs','aw','axStyle','grid','minor','boldLab','arrow','norm','yfac','zrev','panel','xmin','xmax','ymin','ymax','dpi','jq','transp','bMode','bOri','bW','bH','bGap','bLines','bLineC','bLineW','bLineS','bOut','bOutC','bOutW','bLab','bK','bType','bDec','bFs','bTitle','bTick','bTickL','bTickW','bFlip','bPin','pinTrim','pinTh'];
 const uiState=()=>{const o={};NEWIDS.forEach(id=>{const e=$(id);o[id]=e.type=='checkbox'?e.checked:e.value});return o};
 const applyUI=o=>{NEWIDS.forEach(id=>{if(o[id]===undefined)return;const e=$(id);if(e.type=='checkbox')e.checked=o[id];else e.value=o[id]})};
 const mm=v=>v*72/25.4,num=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)?v:d};
@@ -579,8 +586,8 @@ const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCod
 function labelText(i){const t=$('bType').value;if(t=='idx')return String(i+1);if(t=='hex')return r2h(cols[i]);if(t=='rgb')return cols[i].join(',');
 if(DATA&&DATA.names)return label(i);return valStr(i,$('bDec').value)}
 const tickLen=fs=>{const v=parseFloat($('bTickL').value);return isFinite(v)&&v>=0?v:fs*.4};
-function barOps(ops,x,y,len,th,ori,fs,fgc){const n=cols.length,mode=$('bMode').value,gap=mode=='discrete'?Math.max(0,num('bGap',0)):0,hx=cols.map(r2h);
-const idx=[...Array(n).keys()];if($('bFlip').checked)idx.reverse();const H=ori=='h';
+function barOps(ops,x,y,len,th,ori,fs,fgc){const PI=$('bPin').checked?cols.map((c,i)=>i):progIdx(),n=PI.length,mode=$('bMode').value,gap=mode=='discrete'?Math.max(0,num('bGap',0)):0,hx=cols.map(r2h);
+const idx=PI.slice();if($('bFlip').checked)idx.reverse();const H=ori=='h';
 const bs=mode=='discrete'?(len-gap*(n-1))/n:0,lc=$('bLineC').value,lwid=num('bLineW',.5),ld=dashOf($('bLineS').value,lwid);
 if(mode=='discrete'){for(let k=0;k<n;k++){const p=k*(bs+gap),ov=(gap==0&&k<n-1)?.35:0;
 ops.push({t:'rect',x:H?x+p:x,y:H?y:y+p,w:H?bs+ov:th,h:H?th:bs+ov,fill:hx[idx[k]]});
@@ -597,7 +604,7 @@ else{for(let d=0;d<n;d+=(lab=='all'?1:kk))fr.push(d/(n-1))}
 const seen=new Set(),dec=$('bDec').value,noNames=!(DATA&&DATA.names);
 fr.forEach(f=>{const d=Math.round(f*(n-1));if(mode=='discrete'){if(seen.has(d))return;seen.add(d)}
 const p=mode=='discrete'?d*(bs+gap)+bs/2:f*len;let txt;
-if(mode=='continuous'&&lab=='between'&&$('bType').value=='val'&&noNames&&f>0&&f<1){const fi=($('bFlip').checked?1-f:f);txt=fracStr(fi*(n-1),dec)}
+if(mode=='continuous'&&lab=='between'&&$('bType').value=='val'&&noNames&&f>0&&f<1){const fi=($('bFlip').checked?1-f:f);txt=fracStr(PI[0]+fi*(PI[n-1]-PI[0]),dec)}
 else txt=labelText(idx[d]);
 if(H){if(tick)ops.push({t:'line',x1:x+p,y1:y+th,x2:x+p,y2:y+th+tl,stroke:fgc,sw:tw});ops.push({t:'text',x:x+p,y:y+th+(tick?tl:0)+fs*1.0,s:txt,size:fs,color:fgc,anchor:'middle'})}
 else{if(tick)ops.push({t:'line',x1:x+th,y1:y+p,x2:x+th+tl,y2:y+p,stroke:fgc,sw:tw});ops.push({t:'text',x:x+th+(tick?tl:0)+fs*.4,y:y+p+fs*.35,s:txt,size:fs,color:fgc,anchor:'start'})}})}
@@ -960,6 +967,7 @@ sel.onchange=()=>{p.pos=sel.value;if(p.pos=='idx'&&!p.i)p.i=2;ni.style.display=p
 pc.oninput=()=>{p.c=pc.value.toUpperCase();pt.value=p.c;ch()};pt.onchange=()=>{let v=pt.value.trim();if(!v.startsWith('#'))v='#'+v;if(valid(v)){p.c=r2h(h2r(v));pc.value=p.c;pt.value=p.c;ch()}else pt.value=p.c};
 r.querySelector('.del').onclick=()=>{pins.splice(i,1);renderPins();ch()};d.appendChild(r)})}
 const pinChanged=()=>{exact=null;renderPins();update()};
+$('pinTrim').onchange=()=>{exact=null;update()};$('pinTh').oninput=()=>{exact=null;update()};
 $('addPin').onclick=()=>{pins.push({pos:pins.some(p=>p.pos=='first')?(pins.some(p=>p.pos=='last')?'idx':'last'):'first',i:2,c:'#000000'});pinChanged()};
 $('pinBlack').onclick=()=>{pins=pins.filter(p=>p.pos!='first');$('refBlack').checked=false;pins.unshift({pos:'first',c:'#000000'});pinChanged()};
 $('pinGrayLast').onclick=()=>{pins=pins.filter(p=>p.pos!='last');pins.push({pos:'last',c:'#808080'});pinChanged()};
