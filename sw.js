@@ -1,10 +1,10 @@
-// Service worker del Cuaderno científico (v22): funciona sin conexión, se actualiza solo y agrega los complementos.
+// Service worker del Cuaderno científico (v23): funciona sin conexión, se actualiza solo y agrega los complementos.
 // Estrategia: documentos = red primero (4 s) y caché de respaldo; scripts e iconos = caché inmediata + actualización en segundo plano;
 // librerías de jsDelivr = caché primero. Al subir cambios, aumenta el número de CACHE para forzar la actualización.
-const CACHE='cuaderno-v22',
+const CACHE='cuaderno-v23',
 ADD=['sync.js','features.js','datos.js','glosario.js','biblioteca.js','agenda.js','herramientas.js','notas.js','libreria.js','lector.js','compuestos.js','colour.js','lab2.js','menu.js'],
 LAZY=['lab2_fq.js','lab2_fit.js','lab2_doc.js','lab2_cmp.js','lab2_cat.js','lab2_figcore.js','lab2_fig.js'],
-CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
+CORE=['./','index.html','colour-scale.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all([...CORE,...ADD,...LAZY].map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});

@@ -30,7 +30,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 .pstrip{display:flex;height:22px;border-radius:4px;overflow:hidden}.pstrip i{flex:1}
 .dark .pal{border-color:#3a4150}#autoLog{margin-top:6px;font-size:.88rem}#autoLog ul{margin:4px 0 0 18px;padding:0}
 #autoLog .box{border:1px solid #2a9d5c;border-radius:8px;padding:8px 12px;background:#2a9d5c14}
-</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}</style>
+</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}.gf,.gf2{padding:3px 10px;border-radius:999px}.gf.on,.gf2.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}.pinrow select,.pinrow input[type=text]{padding:4px}.gsub{font-size:.8rem;font-weight:600;margin:10px 0 3px;color:#556}.dark .gsub{color:#a5adbb}#extNote,#takeNote{display:block;margin-top:2px}</style>
 </head><body>
 <div class="top"><h1>Generador de escalas de color</h1><div class="row"><button id="theme">🌙 Tema</button><button id="share">🔗 Copiar enlace</button><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="reset">↺ Restablecer</button></div></div>
 
@@ -39,13 +39,16 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <label>Mis paletas:</label><select id="saved"></select><button id="loadSaved">Cargar</button>
 <button id="savePal">Guardar actual</button><button id="delPal">Borrar</button></div>
 <details open><summary><b>Galería de paletas</b> (clic para cargar)</summary>
+<div class="row" id="gfRow"><label>Tipo:</label><button class="gf on" data-t="all">Todas</button><button class="gf" data-t="seq">Secuenciales</button><button class="gf" data-t="div">Divergentes</button><button class="gf" data-t="cat">Categóricas</button><span id="gfSizes" style="display:none"><label>Colores:</label><button class="gf2 on" data-s="0">Todos</button><button class="gf2" data-s="3">3</button><button class="gf2" data-s="4">4</button><button class="gf2" data-s="5">5</button><button class="gf2" data-s="6">6</button><button class="gf2" data-s="7">7</button><button class="gf2" data-s="8">8</button><button class="gf2" data-s="9">9 o más</button></span></div>
 <div class="row"><input type="text" id="gsearch" placeholder="Buscar paleta o categoría…" style="width:260px"><small id="gcount"></small></div>
 <div id="gallery"></div></details>
+<div class="row" id="takeRow"><label><b>Categórica actual:</b> tomar</label><input type="number" id="takeK" min="2" max="12" value="4" style="width:60px"><label>colores</label><button id="takeBest" title="Elige los N colores más distinguibles entre sí, conservando el orden">Máx. distinción</button><button id="takeFirst">Los primeros</button><small id="takeNote">Carga una paleta categórica de la galería y reduce o ajusta cuántos colores usar.</small></div>
 <div id="stops"></div>
 <div class="row"><button id="auto" title="Ajusta luminosidad, contraste y espaciado para mejorar la escala actual">✨ Automático: mejorar escala</button><small>Ajusta tus colores base para que la escala sea legible, uniforme y distinguible.</small></div>
 <div id="autoLog"></div>
 <div class="row"><button id="addStop">+ Agregar color</button><button id="revStops">⇄ Invertir</button>
 <button id="pickImg">Tomar color de una imagen…</button><input type="file" id="imgFile" accept="image/*" hidden></div>
+<div class="row" id="extRow"><b>Añadir colores a la escala:</b><label>Cantidad</label><input type="number" id="extK" min="1" max="30" value="1" style="width:60px"><label>Dónde</label><select id="extWhere"><option value="end">Al final (continuar)</option><option value="start">Al inicio (continuar hacia atrás)</option><option value="mid">Entre dos colores</option></select><span id="extGapBox" style="display:none"><label>Después del color n.º</label><input type="number" id="extGap" min="1" value="1" style="width:60px"></span><button id="extBtn">＋ Añadir siguiendo la progresión</button><small id="extNote">Conserva todos los colores actuales y añade nuevos con la misma dirección y paso (OKLab). La escala pasa a lista fija.</small></div>
 <div class="row"><label>Pegar lista de HEX:</label></div>
 <textarea id="pasteBox" placeholder="#440154, #21918C, #FDE725  (separados por coma, espacio o salto de línea)"></textarea>
 <div class="row"><button id="usePaste">Usar lista como colores base</button>
@@ -62,7 +65,11 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <small>&lt;1 concentra el cambio al inicio; &gt;1 al final.</small>
 <label><input type="checkbox" id="rev"> Invertir escala</label>
 <label title="Reparte los colores para que la diferencia perceptual entre vecinos sea constante"><input type="checkbox" id="equi"> Pasos equiespaciados perceptualmente (ΔE)</label>
-<label><input type="checkbox" id="refBlack"> Primera traza fija en negro (referencia)</label></div>
+<label><input type="checkbox" id="refBlack"> Primera traza fija en negro (atajo)</label></div>
+<details id="pinBox" open style="margin:6px 0"><summary><b>Colores fijos (fuera de la progresión)</b></summary>
+<small>Fija colores en posiciones concretas (por ejemplo, negro en la primera traza). La progresión se genera solo con las trazas restantes y los fijos no se tocan con el ajuste global.</small>
+<div id="pinList"></div>
+<div class="row"><button id="addPin">+ Fijar un color</button><button id="pinBlack">Negro en la primera</button><button id="pinGrayLast">Gris en la última</button><label>o fijar el color actual de la traza n.º</label><input type="number" id="pinFrom" min="1" value="1" style="width:60px"><button id="pinFromBtn">Fijar</button></div></details>
 <div class="row"><label>Etiquetas:</label>
 <input type="number" id="c0" value="5.5" step="any"> a <input type="number" id="c1" value="110" step="any">
 <label>Unidades:</label><select id="unitSel" title="Elige una unidad o escribe la tuya en el cuadro">
@@ -197,7 +204,7 @@ const CB={"Protanopía":[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[
 "Deuteranopía":[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]],
 "Tritanopía":[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.303900]]};
 const $=id=>document.getElementById(id);
-let stops=["#000000","#2EBDE0"],cols=[],exact=null,colsRaw=[],noSnap=false,ADJ={br:0,ct:0,sa:0,hu:0,tp:0};
+let stops=["#000000","#2EBDE0"],pins=[],pinSet=new Set(),cols=[],exact=null,colsRaw=[],noSnap=false,ADJ={br:0,ct:0,sa:0,hu:0,tp:0};
 const clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
 const h2r=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
 const r2h=c=>'#'+c.map(v=>Math.round(clamp(v)).toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -229,15 +236,17 @@ return A.map((v,j)=>v+(B[j]-v)*f)}
 function simCB(c,m){const[r,g,b]=c.map(s2l);return m.map(row=>l2s(clamp(row[0]*r+row[1]*g+row[2]*b,0,1)))}
 const gray=c=>{const y=l2s(lum(c));return[y,y,y]};
 const label=i=>{if(DATA&&DATA.names&&DATA.names.length==cols.length)return DATA.names[i];return valStr(i,'')};
+function slotPins(n){const list=[];if($('refBlack').checked&&!pins.some(p=>p.pos=='first'))list.push({pos:'first',c:'#000000'});pins.forEach(p=>{if(p&&valid(p.c))list.push(p)});const used=new Map(),free=s=>s>=0&&s<n&&!used.has(s);
+for(const p of list){if(used.size>=n)break;let s=p.pos=='first'?0:p.pos=='last'?n-1:clamp((Math.round(+p.i)||1)-1,0,n-1);if(!free(s)){let f=-1;for(let d=1;d<n&&f<0;d++){const a=p.pos=='last'?[s-d,s+d]:[s+d,s-d];const r=a.find(free);if(r!==undefined)f=r}s=f}if(s>=0)used.set(s,r2h(h2r(p.c.startsWith('#')?p.c:'#'+p.c)))}return used}
 function compute0(){
+pinSet=new Set();
 if(exact){cols=exact.map(h2r)}else{
 const n=clamp(+$('n').value||2,2,256),tr=(+$('trim').value||0)/100,sp=$('space').value,g=+$('gamma').value||1;
-const refB=$('refBlack').checked;cols=[];
-const m=refB?n-1:n;
-const arc=$('equi').checked?buildArc(sp,tr):null;
-for(let i=0;i<m;i++){const t=m==1?0:i/(m-1),u=Math.pow(t,g);cols.push(interp(arc?arcT(arc,u):u*(1-tr),sp).map(v=>Math.round(clamp(v))))}
-if(refB)cols.unshift([0,0,0]);
-if($('rev').checked){cols.reverse()}}}
+const P=slotPins(n),m=n-P.size,gen=[];pinSet=new Set(P.keys());
+const arc=$('equi').checked&&m>1?buildArc(sp,tr):null;
+for(let i=0;i<m;i++){const t=m==1?0:i/(m-1),u=Math.pow(t,g);gen.push(interp(arc?arcT(arc,u):u*(1-tr),sp).map(v=>Math.round(clamp(v))))}
+if($('rev').checked)gen.reverse();
+cols=[];let gi=0;for(let s=0;s<n;s++)cols.push(P.has(s)?h2r(P.get(s)):gen[gi++])}}
 function update(){
 compute();const bg=h2r($('bg').value),thr=+$('thr').value;
 const hex=cols.map(r2h);
@@ -309,16 +318,25 @@ c.oninput=()=>{stops[i]=c.value.toUpperCase();t.value=stops[i];exact=null;update
 t.onchange=()=>{let v=t.value.trim();if(!v.startsWith('#'))v='#'+v;
 if(valid(v)){stops[i]=r2h(h2r(v));c.value=stops[i];t.value=stops[i];exact=null;update()}else t.value=stops[i]};
 b.onclick=()=>{stops.splice(i,1);renderStops();update()};d.appendChild(r)})}
+function bestSubset(L,k){const n=L.length;if(k>=n)return L.slice();const O=L.map(x=>toOK(h2r(x))),D=(a,b)=>100*Math.hypot(O[a][0]-O[b][0],O[a][1]-O[b][1],O[a][2]-O[b][2]);let best=null,bs=-1,bsum=-1;const cur=[];
+(function rec(s){if(cur.length==k){let mn=1e9,sum=0;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const d=D(cur[i],cur[j]);if(d<mn)mn=d;sum+=d}if(mn>bs+1e-9||(Math.abs(mn-bs)<1e-9&&sum>bsum)){bs=mn;bsum=sum;best=cur.slice()}return}for(let i=s;i<=n-(k-cur.length);i++){cur.push(i);rec(i+1);cur.pop()}})(0);return best.map(i=>L[i])}
+(function(){const src=['Categóricas accesibles (daltonismo)','Categóricas de revistas','Categóricas ColorBrewer','Elegantes categóricas','Vivas, neón y pastel'],items={3:{},4:{},5:{},6:{}};
+CATS.forEach(c=>{if(c.type!='cat'||!src.includes(c.cat))return;Object.keys(c.items).forEach(nm=>{const L=c.items[nm];[3,4,5,6].forEach(k=>{if(L.length>k)items[k][nm+' · '+k+' mejores']=bestSubset(L,k)})})});
+[3,4,5,6].forEach(k=>{if(Object.keys(items[k]).length)CATS.push({cat:'Categóricas derivadas de '+k+' colores (máx. distinción)',type:'cat',items:items[k]})})})();
 const CATIDX={};CATS.forEach(c=>{const og=document.createElement('optgroup');og.label=c.cat;Object.keys(c.items).forEach(k=>{CATIDX[k]={type:c.type,cols:c.items[k]};og.appendChild(new Option(k,k))});$('preset').appendChild(og)});
 function loadPal(k){const p=CATIDX[k];if(!p)return;stops=[...p.cols];if(p.type=='cat'){exact=[...p.cols];$('n').value=p.cols.length}else exact=null;$('preset').value=k;renderStops();update()}
+const GF={t:'all',s:0};
 function buildGallery(f=''){const g=$('gallery');g.innerHTML='';f=f.toLowerCase();
-CATS.forEach(c=>{const ks=Object.keys(c.items).filter(k=>k.toLowerCase().includes(f)||c.cat.toLowerCase().includes(f));if(!ks.length)return;
-const hd=document.createElement('div');hd.className='ghead';hd.textContent=`${c.cat} (${ks.length})`;g.appendChild(hd);
-const gr=document.createElement('div');gr.className='ggrid';
-ks.forEach(k=>{const cl=c.items[k],d=document.createElement('div');d.className='pal';d.title=cl.join(' ');
-const st=c.type=='cat'?`<div class="pstrip">${cl.map(x=>`<i style="background:${x}"></i>`).join('')}</div>`:`<div class="pstrip" style="background:linear-gradient(90deg,${cl.join(',')})"></div>`;
-d.innerHTML=st+`<span>${k}</span><small>${c.type=='cat'?'categórica':c.type=='div'?'divergente':'secuencial'} · ${cl.length}</small>`;
-d.onclick=()=>loadPal(k);gr.appendChild(d)});g.appendChild(gr)})}
+const card=(k,type,cl)=>{const d=document.createElement('div');d.className='pal';d.title=cl.join(' ');
+const st=type=='cat'?`<div class="pstrip">${cl.map(x=>`<i style="background:${x}"></i>`).join('')}</div>`:`<div class="pstrip" style="background:linear-gradient(90deg,${cl.join(',')})"></div>`;
+d.innerHTML=st+`<span>${k}</span><small>${type=='cat'?'categórica':type=='div'?'divergente':'secuencial'} · ${cl.length}</small>`;d.onclick=()=>loadPal(k);return d};
+const head=t=>{const hd=document.createElement('div');hd.className='ghead';hd.textContent=t;g.appendChild(hd)};
+$('gfSizes').style.display=GF.t=='cat'?'':'none';
+if(GF.t=='cat'){const by={};CATS.filter(c=>c.type=='cat').forEach(c=>Object.keys(c.items).forEach(k=>{if(f&&!(k.toLowerCase().includes(f)||c.cat.toLowerCase().includes(f)))return;const cl=c.items[k],sz=Math.min(cl.length,9);if(GF.s&&sz!=GF.s)return;(by[sz]=by[sz]||[]).push([k,cl])}));
+const sizes=Object.keys(by).map(Number).sort((a,b)=>a-b);if(!sizes.length)head('Sin coincidencias');
+sizes.forEach(sz=>{head(`${sz>=9?'9 o más':sz} colores (${by[sz].length})`);const gr=document.createElement('div');gr.className='ggrid';by[sz].forEach(([k,cl])=>gr.appendChild(card(k,'cat',cl)));g.appendChild(gr)});return}
+CATS.forEach(c=>{if(GF.t!='all'&&c.type!=GF.t)return;const ks=Object.keys(c.items).filter(k=>k.toLowerCase().includes(f)||c.cat.toLowerCase().includes(f));if(!ks.length)return;
+head(`${c.cat} (${ks.length})`);const gr=document.createElement('div');gr.className='ggrid';ks.forEach(k=>gr.appendChild(card(k,c.type,c.items[k])));g.appendChild(gr)})}
 $('loadPreset').onclick=()=>loadPal($('preset').value);
 $('addStop').onclick=()=>{stops.push(stops[stops.length-1]);exact=null;renderStops();update()};
 $('revStops').onclick=()=>{stops.reverse();exact=null;renderStops();update()};
@@ -383,12 +401,12 @@ $('stat').innerHTML=`<div>Rango de L*<b>${Math.min(...Ls).toFixed(0)} → ${Math
 ${(()=>{const mnOf=a=>{let m=Infinity;for(let i=1;i<a.length;i++)m=Math.min(m,dE(a[i-1],a[i]));return m};
 const f=v=>isFinite(v)?v.toFixed(1):'–';const dd=mnOf(cols.map(c=>simCB(c,CB['Deuteranopía']))),pp=mnOf(cols.map(c=>simCB(c,CB['Protanopía']))),tt=mnOf(cols.map(c=>simCB(c,CB['Tritanopía']))),gg=mnOf(cols.map(gray));
 const k=v=>v<2?'warn':'ok';return `<div>ΔE mín. deuteranopía<b class="${k(dd)}">${f(dd)}</b></div><div>ΔE mín. protanopía<b class="${k(pp)}">${f(pp)}</b></div><div>ΔE mín. tritanopía<b class="${k(tt)}">${f(tt)}</b></div><div>ΔE mín. escala de grises<b class="${k(gg)}">${f(gg)}</b></div>`})()}`}
-function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV,ad:ADJ}}
+function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,pn:pins,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV,ad:ADJ}}
 let ex=null;
 function saveHash(){ex=exact;try{history.replaceState(null,'','#'+btoa(unescape(encodeURIComponent(JSON.stringify(stateObj())))))}catch(e){}}
 function loadHash(){if(!location.hash.length>1&&!location.hash)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
 stops=o.s;$('n').value=o.n;$('space').value=o.sp;$('trim').value=o.t;$('gamma').value=o.g;$('refBlack').checked=o.rb;$('rev').checked=o.rv;
-$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);if(o.cv)CV=o.cv;if(o.ad)ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},o.ad)}catch(e){}}
+$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);pins=Array.isArray(o.pn)?o.pn:[];if(o.cv)CV=o.cv;if(o.ad)ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},o.ad)}catch(e){}}
 $('share').onclick=()=>{saveHash();copy(location.href);$('share').textContent='✔ Copiado';setTimeout(()=>$('share').textContent='🔗 Copiar enlace',1500)};
 $('reset').onclick=()=>{history.replaceState(null,'','#');location.reload()};
 $('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'d':'l');
@@ -418,8 +436,8 @@ const dlBlob=(name,data,type)=>{const a=document.createElement('a');a.href=URL.c
 $('dlPng').onclick=()=>{const c=document.createElement('canvas');drawCanvas(c,geom(),3);const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='grafico_escala.png';a.click()};
 $('dlSvg').onclick=()=>dlBlob('grafico_escala.svg',plotSVG(),'image/svg+xml');
 let hist=[],hi=-1;
-function snap(){if(noSnap)return;const s=JSON.stringify([stops,exact,ADJ]);if(s!==hist[hi]){hist=hist.slice(0,hi+1);hist.push(s);hi=hist.length-1;if(hist.length>100){hist.shift();hi--}}}
-function restore(){const[s,e,ad]=JSON.parse(hist[hi]);stops=s;exact=e;if(ad){ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},ad);adjSync()}if(e)$('n').value=e.length;renderStops();update()}
+function snap(){if(noSnap)return;const s=JSON.stringify([stops,exact,ADJ,pins]);if(s!==hist[hi]){hist=hist.slice(0,hi+1);hist.push(s);hi=hist.length-1;if(hist.length>100){hist.shift();hi--}}}
+function restore(){const[s,e,ad,pn]=JSON.parse(hist[hi]);stops=s;exact=e;pins=pn||[];renderPins();if(ad){ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},ad);adjSync()}if(e)$('n').value=e.length;renderStops();update()}
 $('undo').onclick=()=>{if(hi>0){hi--;restore()}};$('redo').onclick=()=>{if(hi<hist.length-1){hi++;restore()}};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){if(e.key=='z'){e.preventDefault();$('undo').click()}if(e.key=='y'){e.preventDefault();$('redo').click()}}});
 
@@ -901,7 +919,7 @@ if(+sa){const k=Math.max(0,1+sa/100);a*=k;b*=k}
 if(+ct)L=.6+(L-.6)*(1+ct/100);
 if(+br)L=br>0?L+(1-L)*br/100:L*(1+br/100);
 return okClip([clamp(L,0,1),a,b])}
-function compute(){compute0();colsRaw=cols.map(c=>c.slice());if(adjActive())cols=cols.map(adjColor)}
+function compute(){compute0();colsRaw=cols.map(c=>c.slice());if(adjActive())cols=cols.map((c,i)=>pinSet.has(i)?c:adjColor(c))}
 function adjCompare(){const el=$('adjCmp');if(!el)return;const on=$('adjCmpOn').checked&&adjActive();
 const st=a=>`<div class="strip">${a.map(c=>`<div style="background:${r2h(c)}"></div>`).join('')}</div>`;
 el.innerHTML=on?`<small>Antes</small>${st(colsRaw)}<small>Después</small>${st(cols)}`:''}
@@ -932,7 +950,36 @@ const body=[...u16(name.length+1),...nb,...[...'RGB '].map(ch=>ch.charCodeAt(0))
 out.push(...u16(1),...u32(body.length),...body)});dlBlob(nm()+'.ase',new Uint8Array(out),'application/octet-stream')};
 adjSync()})();
 
+
+/* ===== Colores fijos, añadir colores y categóricas por tamaño ===== */
+function renderPins(){const d=$('pinList');d.innerHTML='';if(!pins.length)d.innerHTML='<small>Ninguno todavía.</small>';
+pins.forEach((p,i)=>{const r=document.createElement('div');r.className='row pinrow';r.innerHTML=`<select class="pp"><option value="first">Primera traza</option><option value="last">Última traza</option><option value="idx">Traza n.º…</option></select><input type="number" class="pi" min="1" max="256" value="${p.i||2}" style="width:64px;${p.pos=='idx'?'':'display:none'}"><input type="color" class="pc" value="${p.c}"><input type="text" class="pt" value="${p.c}" style="width:90px"><button class="del" title="Quitar">✕</button>`;
+const sel=r.querySelector('.pp'),ni=r.querySelector('.pi'),pc=r.querySelector('.pc'),pt=r.querySelector('.pt');sel.value=p.pos;
+const ch=()=>{exact=null;update()};
+sel.onchange=()=>{p.pos=sel.value;if(p.pos=='idx'&&!p.i)p.i=2;ni.style.display=p.pos=='idx'?'':'none';ch()};ni.oninput=()=>{p.i=+ni.value||1;ch()};
+pc.oninput=()=>{p.c=pc.value.toUpperCase();pt.value=p.c;ch()};pt.onchange=()=>{let v=pt.value.trim();if(!v.startsWith('#'))v='#'+v;if(valid(v)){p.c=r2h(h2r(v));pc.value=p.c;pt.value=p.c;ch()}else pt.value=p.c};
+r.querySelector('.del').onclick=()=>{pins.splice(i,1);renderPins();ch()};d.appendChild(r)})}
+const pinChanged=()=>{exact=null;renderPins();update()};
+$('addPin').onclick=()=>{pins.push({pos:pins.some(p=>p.pos=='first')?(pins.some(p=>p.pos=='last')?'idx':'last'):'first',i:2,c:'#000000'});pinChanged()};
+$('pinBlack').onclick=()=>{pins=pins.filter(p=>p.pos!='first');$('refBlack').checked=false;pins.unshift({pos:'first',c:'#000000'});pinChanged()};
+$('pinGrayLast').onclick=()=>{pins=pins.filter(p=>p.pos!='last');pins.push({pos:'last',c:'#808080'});pinChanged()};
+$('pinFromBtn').onclick=()=>{compute();const k=clamp(Math.round(+$('pinFrom').value||1),1,cols.length);const c=r2h(colsRaw[k-1]);pins.push({pos:'idx',i:k,c});pinChanged();$('n').value=cols.length};
+function extendScale(){compute();const base=colsRaw.map(c=>c.slice()),k=clamp(Math.round(+$('extK').value||1),1,30),where=$('extWhere').value,note=$('extNote');if(base.length<2){note.textContent='Se necesitan al menos 2 colores.';return}
+const ok=base.map(toOK);let out=base.map(c=>c.slice()),msg='';
+if(where=='mid'){const g=clamp(Math.round(+$('extGap').value||1),1,base.length-1)-1,A=ok[g],B=ok[g+1],ins=[];for(let j=1;j<=k;j++){const f=j/(k+1);ins.push(okClip(A.map((v,q)=>v+(B[q]-v)*f)))}out.splice(g+1,0,...ins);msg=`Se insertaron ${k} color(es) entre los colores ${g+1} y ${g+2}.`}
+else{const fw=where=='end',seq=fw?ok:ok.slice().reverse(),n=seq.length,r=Math.min(4,n-1),d=seq[n-1].map((v,q)=>(v-seq[n-1-r][q])/r);let cur=seq[n-1].slice();const add=[];
+for(let j=0;j<k;j++){cur=cur.map((v,q)=>v+d[q]);if(cur[0]>0.995||cur[0]<0.01)break;add.push(okClip(cur))}
+if(!add.length){note.textContent='No hay espacio de luminosidad para continuar en esa dirección.';return}
+out=fw?out.concat(add):add.reverse().concat(out);msg=add.length<k?`Solo se pudieron añadir ${add.length} de ${k}: se agotó la luminosidad (L*) en esa dirección.`:`Se añadieron ${k} color(es) ${fw?'al final':'al inicio'} con el mismo paso (ΔE ≈ ${(100*Math.hypot(...d)).toFixed(1)} por color).`}
+exact=out.map(r2h);$('n').value=out.length;note.textContent=msg+' Escala fija de '+out.length+' colores (cambia N para volver a generarla desde los colores base).';update()}
+$('extBtn').onclick=extendScale;$('extWhere').onchange=()=>{$('extGapBox').style.display=$('extWhere').value=='mid'?'':'none'};
+function takeN(mode){const note=$('takeNote');let L=exact?exact.slice():null;if(!L){note.textContent='Primero carga una paleta categórica de la galería (o una lista exacta).';return}const k=clamp(Math.round(+$('takeK').value||2),2,L.length);if(k>=L.length){note.textContent='La paleta ya tiene '+L.length+' colores.';return}
+exact=mode=='best'?bestSubset(L,k):L.slice(0,k);$('n').value=k;note.textContent=`Ahora usa ${k} colores`+(mode=='best'?' elegidos para ser lo más distinguibles entre sí (se conserva el orden).':' (los primeros).');update()}
+$('takeBest').onclick=()=>takeN('best');$('takeFirst').onclick=()=>takeN('first');
+document.querySelectorAll('.gf').forEach(b=>b.onclick=()=>{GF.t=b.dataset.t;GF.s=0;document.querySelectorAll('.gf').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.gf2').forEach(x=>x.classList.toggle('on',x.dataset.s=='0'));buildGallery($('gsearch').value)});
+document.querySelectorAll('.gf2').forEach(b=>b.onclick=()=>{GF.s=+b.dataset.s;document.querySelectorAll('.gf2').forEach(x=>x.classList.toggle('on',x==b));buildGallery($('gsearch').value)});
+
 loadHash();adjSync();
 
-refreshSaved();renderStops();update();
+refreshSaved();renderStops();renderPins();update();
 </script></body></html>
