@@ -148,6 +148,16 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <label>Largo de ticks (pt):</label><input type="number" id="tkl" step="0.1" min="0" max="10" placeholder="auto"><label>Bins del histograma:</label><input type="number" id="hbins" value="12" min="3" max="60">
 <label>Vista previa como:</label><select id="cvdView"><option value="none">Normal</option><option value="Protanopía">Protanopía</option><option value="Deuteranopía">Deuteranopía</option><option value="Tritanopía">Tritanopía</option><option value="gray">Escala de grises</option></select><small>(solo vista previa; no cambia lo exportado)</small></div>
 </fieldset>
+<fieldset style="margin:8px 0" id="lgBox"><legend>Leyendas y nombres de las series</legend>
+<div class="row"><label>Usar nombres:</label><select id="lgMode"><option value="file">Los del archivo (encabezados del CSV)</option><option value="custom">Los que yo elija</option><option value="auto">Automáticos (valores de la escala)</option></select>
+<label>Mostrar en la leyenda:</label><select id="lgPick"><option value="auto">Automático (máx. 8 repartidas)</option><option value="all">Todas</option><option value="ends">Solo la primera y la última</option><option value="marked">Solo las marcadas</option></select>
+<label>Título:</label><input type="text" id="lgTitle" placeholder="(opcional)" style="width:150px"></div>
+<div class="row"><button id="lgFromFile">Copiar nombres del archivo</button><button id="lgFromVals">Copiar valores de la escala</button><button id="lgClear">Vaciar los míos</button>
+<input type="text" id="lgPaste" placeholder="o pega una lista: A, B, C (coma, ; o salto de línea)" style="width:300px"><button id="lgUse">Usar lista</button></div>
+<small id="lgInfo"></small>
+<div id="lgList"></div>
+<small>Los nombres elegidos se usan en la leyenda, en la tabla de colores y en las etiquetas de la barra de color. Las series sin nombre propio usan el del archivo o el valor de la escala. Marca la casilla «leyenda» de cada fila para elegir cuáles aparecen (opción «Solo las marcadas»).</small>
+</fieldset>
 <div class="row" id="fsRow"><button id="fsBtn" title="Atajo: F">⛶ Ver el gráfico en pantalla completa</button><small>En pantalla completa: ← → cambian de plantilla · Esc cierra.</small></div>
 <canvas id="cv" width="900" height="340"></canvas>
 <div class="row"><b>Descargar figura:</b><span id="expPlot"></span></div>
@@ -238,7 +248,13 @@ return fromHSL([(A[0]+dh*f+360)%360,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f])}
 return A.map((v,j)=>v+(B[j]-v)*f)}
 function simCB(c,m){const[r,g,b]=c.map(s2l);return m.map(row=>l2s(clamp(row[0]*r+row[1]*g+row[2]*b,0,1)))}
 const gray=c=>{const y=l2s(lum(c));return[y,y,y]};
-const label=i=>{if(DATA&&DATA.names&&DATA.names.length==cols.length)return DATA.names[i];return valStr(i,'')};
+const LG={mode:'file',pick:'auto',title:'',names:[],show:[]};
+const fileNames=()=>DATA&&DATA.names?DATA.names:null;
+function legNameAt(j){if(LG.mode=='custom'){const c=LG.names[j];if(c!==undefined&&String(c).trim()!=='')return String(c)}if(LG.mode!='auto'){const f=fileNames();if(f&&f[j]!==undefined&&f[j]!=='')return f[j]}return null}
+const legHas=()=>LG.mode=='custom'?LG.names.some(s=>String(s||'').trim()!=='')||!!fileNames():(LG.mode=='file'&&!!fileNames());
+const legName=(j,f)=>{const c=legNameAt(j);return c!==null?c:f()};
+const legArr=n=>Array.from({length:n},(_,j)=>{const c=legNameAt(j);return c!==null?c:'G'+(j+1)});
+const label=i=>{const c=legNameAt(i);if(c!==null&&(LG.mode=='custom'||(fileNames()&&fileNames().length==cols.length)))return c;return valStr(i,'')};
 const progIdx=()=>{const a=cols.map((c,i)=>i).filter(i=>!pinSet.has(i));return a.length?a:cols.map((c,i)=>i)};
 const progCols=()=>{const a=progIdx();return (a.length>=2?a:cols.map((c,i)=>i)).map(i=>cols[i])};
 function slotPins(n){const list=[];if($('refBlack').checked&&!pins.some(p=>p.pos=='first'))list.push({pos:'first',c:'#000000'});pins.forEach(p=>{if(p&&valid(p.c))list.push(p)});const used=new Map(),free=s=>s>=0&&s<n&&!used.has(s);
@@ -264,7 +280,7 @@ let s='';const strip=a=>`<div class="strip">${a.map(c=>`<div style="background:$
 s+=`<b>Original</b>${strip(cols)}`;
 for(const k in CB)s+=`<b>${k}</b>${strip(cols.map(c=>simCB(c,CB[k])))}`;
 s+=`<b>Escala de grises</b>${strip(cols.map(gray))}`;$('sims').innerHTML=s;
-syncVList();drawPlot($('cv'));analyze();snap();saveHash();if(typeof tplSched=='function'){tplSched();fsRefresh()}}
+syncVList();drawPlot($('cv'));analyze();snap();saveHash();if(typeof tplSched=='function'){tplSched();fsRefresh()}if(typeof renderLG=='function')renderLG()}
 
 function pinSpan(sp,P,n){let tS=0,tE=1;if(!$('pinTrim').checked||!P.size)return[0,1];const TH=Math.max(2,+$('pinTh').value||15),rv=$('rev').checked,f0=P.get(0),fl=P.get(n-1),near=(t,hex)=>dE(interp(t,sp).map(v=>clamp(v)),h2r(hex))<TH;
 const scan=(hex,fromStart)=>{if(!near(fromStart?0:1,hex))return null;for(let k=1;k<=400;k++){const t=fromStart?k/400:1-k/400;if(!near(t,hex))return t}return null};
@@ -410,12 +426,12 @@ $('stat').innerHTML=`<div>Rango de L*<b>${Math.min(...Ls).toFixed(0)} → ${Math
 ${(()=>{const mnOf=a=>{let m=Infinity;for(let i=1;i<a.length;i++)m=Math.min(m,dE(a[i-1],a[i]));return m};
 const f=v=>isFinite(v)?v.toFixed(1):'–';const dd=mnOf(cols.map(c=>simCB(c,CB['Deuteranopía']))),pp=mnOf(cols.map(c=>simCB(c,CB['Protanopía']))),tt=mnOf(cols.map(c=>simCB(c,CB['Tritanopía']))),gg=mnOf(cols.map(gray));
 const k=v=>v<2?'warn':'ok';return `<div>ΔE mín. deuteranopía<b class="${k(dd)}">${f(dd)}</b></div><div>ΔE mín. protanopía<b class="${k(pp)}">${f(pp)}</b></div><div>ΔE mín. tritanopía<b class="${k(tt)}">${f(tt)}</b></div><div>ΔE mín. escala de grises<b class="${k(gg)}">${f(gg)}</b></div>`})()}`}
-function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,pn:pins,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV,ad:ADJ}}
+function stateObj(){return{s:stops,n:+$('n').value,sp:$('space').value,t:+$('trim').value,g:+$('gamma').value,rb:$('refBlack').checked,rv:$('rev').checked,c0:$('c0').value,c1:$('c1').value,u:$('unit').value,bg:$('bg').value,thr:$('thr').value,ex,pn:pins,lg:LG,eq:$('equi').checked,lw:$('lw').value,xl:$('xl').value,yl:$('yl').value,cb:$('cbar').checked,ui:uiState(),cv:CV,ad:ADJ}}
 let ex=null;
 function saveHash(){ex=exact;try{history.replaceState(null,'','#'+btoa(unescape(encodeURIComponent(JSON.stringify(stateObj())))))}catch(e){}}
 function loadHash(){if(!location.hash.length>1&&!location.hash)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
 stops=o.s;$('n').value=o.n;$('space').value=o.sp;$('trim').value=o.t;$('gamma').value=o.g;$('refBlack').checked=o.rb;$('rev').checked=o.rv;
-$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);pins=Array.isArray(o.pn)?o.pn:[];if(o.cv)CV=o.cv;if(o.ad)ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},o.ad)}catch(e){}}
+$('c0').value=o.c0;$('c1').value=o.c1;$('unit').value=o.u;$('bg').value=o.bg;$('thr').value=o.thr;exact=o.ex||null;if(o.eq!==undefined){$('equi').checked=o.eq;$('lw').value=o.lw;$('xl').value=o.xl;$('yl').value=o.yl;$('cbar').checked=o.cb}if(o.ui)applyUI(o.ui);pins=Array.isArray(o.pn)?o.pn:[];if(o.lg)Object.assign(LG,o.lg);if(o.cv)CV=o.cv;if(o.ad)ADJ=Object.assign({br:0,ct:0,sa:0,hu:0,tp:0},o.ad)}catch(e){}}
 $('share').onclick=()=>{saveHash();copy(location.href);$('share').textContent='✔ Copiado';setTimeout(()=>$('share').textContent='🔗 Copiar enlace',1500)};
 $('reset').onclick=()=>{history.replaceState(null,'','#');location.reload()};
 $('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'d':'l');
@@ -586,7 +602,7 @@ const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCod
 
 /* ---------- construcción de documentos ---------- */
 function labelText(i){const t=$('bType').value;if(t=='idx')return String(i+1);if(t=='hex')return r2h(cols[i]);if(t=='rgb')return cols[i].join(',');
-if(DATA&&DATA.names)return label(i);return valStr(i,$('bDec').value)}
+if(legHas())return label(i);return valStr(i,$('bDec').value)}
 const tickLen=fs=>{const v=parseFloat($('bTickL').value);return isFinite(v)&&v>=0?v:fs*.4};
 function barOps(ops,x,y,len,th,ori,fs,fgc){const PI=$('bPin').checked?cols.map((c,i)=>i):progIdx(),n=PI.length,mode=$('bMode').value,gap=mode=='discrete'?Math.max(0,num('bGap',0)):0,hx=cols.map(r2h);
 const idx=PI.slice();if($('bFlip').checked)idx.reverse();const H=ori=='h';
@@ -603,7 +619,7 @@ if(lab!='none'){let fr=[];
 if(n==1||lab=='ends')fr=[0,1];else if(lab=='between'){fr=[0];for(let i=1;i<=mid;i++)fr.push(i/(mid+1));fr.push(1)}
 else if(lab=='endsk'){for(let d=0;d<n;d++)if(d==0||d==n-1||d%kk==0)fr.push(d/(n-1))}
 else{for(let d=0;d<n;d+=(lab=='all'?1:kk))fr.push(d/(n-1))}
-const seen=new Set(),dec=$('bDec').value,noNames=!(DATA&&DATA.names);
+const seen=new Set(),dec=$('bDec').value,noNames=!legHas();
 fr.forEach(f=>{const d=Math.round(f*(n-1));if(mode=='discrete'){if(seen.has(d))return;seen.add(d)}
 const p=mode=='discrete'?d*(bs+gap)+bs/2:f*len;let txt;
 if(mode=='continuous'&&lab=='between'&&$('bType').value=='val'&&noNames&&f>0&&f<1){const fi=($('bFlip').checked?1-f:f);txt=fracStr(PI[0]+fi*(PI[n-1]-PI[0]),dec)}
@@ -630,7 +646,7 @@ let fac=1,e=0;if($('yfac').checked){const m=Math.max(Math.abs(y0),Math.abs(y1));
 const ops=[];if(!$('transp').checked)ops.push({t:'bg',c:$('bg').value});
 if($('grid').checked){const gc=mixHex($('bg').value,fg,.14);xt.forEach(v=>ops.push({t:'line',x1:px(v),y1:T,x2:px(v),y2:T+ph,stroke:gc,sw:.4}));yt.forEach(v=>ops.push({t:'line',x1:L,y1:py(v),x2:L+pw,y2:py(v),stroke:gc,sw:.4}))}
 shadeOps(ops,{px,x0,x1,L,T,pw,ph,fg});ops.push({t:'clip0',x:L,y:T,w:pw,h:ph});const m=S.length,ci=j=>m==1?0:Math.round(j*(n-1)/(m-1)),order=[...Array(m).keys()];if($('zrev').checked)order.reverse();
-order.forEach(j=>{const s=S[j],st=Math.max(1,Math.floor(s.x.length/900)),pts=[];for(let k=0;k<s.x.length;k+=st)pts.push([px(s.x[k]),py(s.y[k])]);if(s.y0&&$('smOver').checked){const p0=[];for(let k=0;k<s.x.length;k+=st)p0.push([px(s.x[k]),py(s.y0[k])]);ops.push({t:'poly',pts:p0,stroke:mixHex($('bg').value,r2h(cols[ci(j)]),.35),sw:lw*.6})}ops.push({t:'poly',pts,stroke:r2h(cols[ci(j)]),sw:lw})});ops.push({t:'clip1'});const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg:$('bg').value,S,m,col:j=>r2h(cols[ci(j)]),name:j=>DATA&&DATA.names?DATA.names[j]:label(ci(j))};extraOps(ops,xc);legendOps(ops,xc);
+order.forEach(j=>{const s=S[j],st=Math.max(1,Math.floor(s.x.length/900)),pts=[];for(let k=0;k<s.x.length;k+=st)pts.push([px(s.x[k]),py(s.y[k])]);if(s.y0&&$('smOver').checked){const p0=[];for(let k=0;k<s.x.length;k+=st)p0.push([px(s.x[k]),py(s.y0[k])]);ops.push({t:'poly',pts:p0,stroke:mixHex($('bg').value,r2h(cols[ci(j)]),.35),sw:lw*.6})}ops.push({t:'poly',pts,stroke:r2h(cols[ci(j)]),sw:lw})});ops.push({t:'clip1'});const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg:$('bg').value,S,m,col:j=>r2h(cols[ci(j)]),name:j=>legName(j,()=>label(ci(j)))};extraOps(ops,xc);legendOps(ops,xc);
 if($('axStyle').value=='box')ops.push({t:'rect',x:L,y:T,w:pw,h:ph,stroke:fg,sw:aw});else{ops.push({t:'line',x1:L,y1:T,x2:L,y2:T+ph,stroke:fg,sw:aw,cap:'square'});ops.push({t:'line',x1:L,y1:T+ph,x2:L+pw,y2:T+ph,stroke:fg,sw:aw,cap:'square'})}
 const fmtT=v=>{const q=v/fac;return String(+q.toPrecision(5))};
 xt.forEach(v=>{ops.push({t:'line',x1:px(v),y1:T+ph,x2:px(v),y2:T+ph+tl,stroke:fg,sw:aw});ops.push({t:'text',x:px(v),y:T+ph+tl+fs*.95,s:String(+v.toPrecision(6)),size:fs,color:fg,anchor:'middle'})});
@@ -746,7 +762,7 @@ const {px,py}=numAxes(ops,o,vmin,vmax,0,Math.max(...cnt)*1.1||1),stops=cols.map(
 cnt.forEach((c,i)=>{const t=nb==1?0:i/(nb-1);ops.push({t:'rect',x:px(vmin+i*bw),y:py(c),w:px(vmin+(i+1)*bw)-px(vmin+i*bw),h:py(0)-py(c),fill:r2h(colorAt(stops,t).map(v=>Math.round(v))),stroke:fg,sw:aw*.6})});frameOps(ops,o)}
 else if(type=='box'){const G=m,groups=[];for(let j=0;j<G;j++){let a=[];if(DATA)a=DATA.ys[j].slice();else{for(let i=0;i<28;i++){let u=0;for(let k=0;k<6;k++)u+=rnd();a.push(40+j*7+(u-3)*(6+j*1.5))}if(j==1)a.push(80)}a.sort((p,q)=>p-q);groups.push(a)}
 const qt=(a,q)=>{const pos=(a.length-1)*q,b=Math.floor(pos),r=pos-b;return a[b]+(a[Math.min(b+1,a.length-1)]-a[b])*r};let lo=Infinity,hi=-Infinity;groups.forEach(a=>{lo=Math.min(lo,a[0]);hi=Math.max(hi,a[a.length-1])});
-const y0=Math.min(0,lo),y1=(hi*1.08)||1,py=v=>T+ph-(v-y0)/(y1-y0)*ph,gx=i=>L+(i+.5)/G*pw,names=DATA&&DATA.names?DATA.names:groups.map((_,i)=>'G'+(i+1));
+const y0=Math.min(0,lo),y1=(hi*1.08)||1,py=v=>T+ph-(v-y0)/(y1-y0)*ph,gx=i=>L+(i+.5)/G*pw,names=legHas()?legArr(groups.length):groups.map((_,i)=>'G'+(i+1));
 const yt=yTicks(y0,y1,py);o.ytk=yt.ytk;o.suffix=yt.suffix;o.xtk=names.map((s,g)=>({p:gx(g),s}));gridOps(ops,o);const bw=pw/G*.5;
 groups.forEach((a,j)=>{const q1=qt(a,.25),q2=qt(a,.5),q3=qt(a,.75),iqr=q3-q1,wl=a.find(v=>v>=q1-1.5*iqr),wh=[...a].reverse().find(v=>v<=q3+1.5*iqr),x=gx(j);
 ops.push({t:'line',x1:x,y1:py(wl),x2:x,y2:py(q1),stroke:fg,sw:aw});ops.push({t:'line',x1:x,y1:py(q3),x2:x,y2:py(wh),stroke:fg,sw:aw});
@@ -774,7 +790,7 @@ const S2=smoothAll(S);let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;S2.f
 const {px,py}=numAxes(ops,o,x0,x1,y0,y1);shadeOps(ops,{px,x0,x1,L,T,pw,ph,fg});ops.push({t:'clip0',x:L,y:T,w:pw,h:ph});
 S2.forEach((s,j)=>{const c=col(j),up=s.x.map((x,i)=>[px(x),py(s.y[i]+s.sd[i])]),dn=s.x.map((x,i)=>[px(x),py(s.y[i]-s.sd[i])]).reverse();ops.push({t:'poly',pts:up.concat(dn),close:true,fill:mixHex(bg,c,.25)})});
 S2.forEach((s,j)=>{const c=col(j);if(s.y0&&$('smOver').checked)ops.push({t:'poly',pts:s.x.map((x,i)=>[px(x),py(s.y0[i])]),stroke:mixHex(bg,c,.35),sw:lw*.6});ops.push({t:'poly',pts:s.x.map((x,i)=>[px(x),py(s.y[i])]),stroke:c,sw:lw})});ops.push({t:'clip1'});
-const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg,S:S2,m,col,name:j=>DATA&&DATA.names?DATA.names[j]:label(ci(j))};extraOps(ops,xc);legendOps(ops,xc);frameOps(ops,o)}
+const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg,S:S2,m,col,name:j=>legName(j,()=>label(ci(j)))};extraOps(ops,xc);legendOps(ops,xc);frameOps(ops,o)}
 else{ // tipos con eje X numérico
 let S=[];
 if(DATA){S=DATA.ys.map(y=>({x:DATA.xs,y,e:null}))}
@@ -808,8 +824,8 @@ if(type=='scatter'||type=='iso'||type=='time'){
  else{ops.push({t:'poly',pts:s.x.map((x,i)=>[px(x),py(s.y[i])]),stroke:c,sw:lw})}
  s.x.forEach((x,i)=>ops.push({t:'poly',pts:circ(px(x),py(s.y[i]),msz/2),close:true,fill:c,stroke:bg,sw:.3}))}
 else{const st=Math.max(1,Math.floor(s.x.length/900));const pts=[];if(s.y0&&$('smOver').checked){const p0=[];for(let k=0;k<s.x.length;k+=st)p0.push([px(s.x[k]),py(s.y0[k])]);ops.push({t:'poly',pts:p0,stroke:mixHex(bg,c,.35),sw:lw*.6})}for(let k=0;k<s.x.length;k+=st)pts.push([px(s.x[k]),py(s.y[k])]);ops.push({t:'poly',pts,stroke:c,sw:lw})}}
-ops.push({t:'clip1'});const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg,S,m,col,name:j=>DATA&&DATA.names?DATA.names[j]:label(ci(j))};extraOps(ops,xc);legendOps(ops,xc);frameOps(ops,o)}
-if($('leg').checked&&['bar','stackbar','box','pie'].includes(type)){const nm=j=>DATA&&DATA.names?DATA.names[j]:label(ci(j));legendOps(ops,{L,T,pw,ph,fs,fg,aw,bg,m:type=='pie'?(DATA?DATA.xs.length:5):m,col,name:type=='pie'&&DATA?(j=>fmtN(DATA.xs[j])):type=='pie'?(j=>'S'+(j+1)):nm})}
+ops.push({t:'clip1'});const xc={px,py,x0,x1,y0,y1,L,T,pw,ph,fs,fg,aw,bg,S,m,col,name:j=>legName(j,()=>label(ci(j)))};extraOps(ops,xc);legendOps(ops,xc);frameOps(ops,o)}
+if($('leg').checked&&['bar','stackbar','box','pie'].includes(type)){const nm=j=>legName(j,()=>label(ci(j)));legendOps(ops,{L,T,pw,ph,fs,fg,aw,bg,m:type=='pie'?(DATA?DATA.xs.length:5):m,col,name:type=='pie'&&DATA?(j=>fmtN(DATA.xs[j])):type=='pie'?(j=>'S'+(j+1)):nm})}
 if(cb&&type!='heat'&&type!='cscatter')barOps(ops,L+pw+fs*1.5,T+ph*.08,ph*.84,fs*1.2,'v',fs,fg);
 return{ops,W,H,fam}}
 
@@ -862,11 +878,13 @@ ops.push({t:'clip1'});
 const rl=$('rlab').value;if(rl&&isFinite(v)&&v>=x0&&v<=x1)ops.push({t:'text',x:px(v)+fs*.3,y:T+fs*1.0,s:rl,size:fs*.9,color:fg,anchor:'start'});
 const at=$('annT').value,ax=parseFloat($('annX').value),ay=parseFloat($('annY').value);if(at&&isFinite(ax)&&isFinite(ay))ops.push({t:'text',x:px(ax),y:py(ay),s:at,size:fs,color:fg,anchor:'start'})}
 const ctypeIsLine=()=>['spec','band'].includes($('ctype').value);
-function legendOps(ops,c){if(!$('leg').checked||!c.m)return;const fs=c.fs,fg=c.fg;let idx=[...Array(c.m).keys()];if(idx.length>8)idx=Array.from({length:8},(_,i)=>Math.round(i*(c.m-1)/7));
-const names=idx.map(j=>String(c.name(j)||'')),rowH=fs*1.3;let wmax=0;names.forEach(s=>{const r=layout({s,size:fs,bold:false,anchor:'start'},$('fontFam').value);wmax=Math.max(wmax,r.length?r[r.length-1].x+r[r.length-1].w:0)});
-const bw=fs*1.8+fs*.5+wmax+fs*.8,bh=idx.length*rowH+fs*.5,pos=$('legPos').value;const bx=pos.endsWith('r')?c.L+c.pw-bw-fs*.4:c.L+fs*.4,by=pos.startsWith('t')?c.T+fs*.4:c.T+c.ph-bh-fs*.4;
+function legendOps(ops,c){if(!$('leg').checked||!c.m)return;const fs=c.fs,fg=c.fg;let idx=[...Array(c.m).keys()];
+if(LG.pick=='all'){}else if(LG.pick=='ends')idx=c.m>1?[0,c.m-1]:[0];else if(LG.pick=='marked'){idx=idx.filter(j=>LG.show[j]!==false);if(!idx.length)return}else if(idx.length>8)idx=Array.from({length:8},(_,i)=>Math.round(i*(c.m-1)/7));
+const names=idx.map(j=>String(c.name(j)||'')),rowH=fs*1.3;let wmax=0;names.concat(LG.title?[LG.title]:[]).forEach(s=>{const r=layout({s,size:fs,bold:false,anchor:'start'},$('fontFam').value);wmax=Math.max(wmax,r.length?r[r.length-1].x+r[r.length-1].w:0)});
+const bw=fs*1.8+fs*.5+wmax+fs*.8,bh=idx.length*rowH+fs*.5+(LG.title?rowH:0),pos=$('legPos').value;const bx=pos.endsWith('r')?c.L+c.pw-bw-fs*.4:c.L+fs*.4,by=pos.startsWith('t')?c.T+fs*.4:c.T+c.ph-bh-fs*.4;
 ops.push({t:'rect',x:bx,y:by,w:bw,h:bh,fill:$('bg').value,stroke:mixHex($('bg').value,fg,.35),sw:.5});
-idx.forEach((j,i)=>{const y=by+fs*.25+i*rowH+rowH/2;const sq=['bar','stackbar','box','pie','hist'].includes($('ctype').value);
+if(LG.title)ops.push({t:'text',x:bx+fs*.5,y:by+fs*.25+rowH/2+fs*.35,s:LG.title,size:fs,bold:true,color:fg,anchor:'start'});
+idx.forEach((j,i)=>{const y=by+fs*.25+(LG.title?rowH:0)+i*rowH+rowH/2;const sq=['bar','stackbar','box','pie','hist'].includes($('ctype').value);
 if(sq)ops.push({t:'rect',x:bx+fs*.5,y:y-fs*.4,w:fs*1.1,h:fs*.8,fill:c.col(j),stroke:fg,sw:.4});else ops.push({t:'line',x1:bx+fs*.4,y1:y,x2:bx+fs*1.5,y2:y,stroke:c.col(j),sw:Math.max(1.2,num('lw',1))});
 ops.push({t:'text',x:bx+fs*2.1,y:y+fs*.35,s:names[i],size:fs,color:fg,anchor:'start'})})}
 function numAxes(ops,o,x0,x1,y0,y1){const{L,T,pw,ph}=o,px=v=>L+(v-x0)/(x1-x0)*pw,py=v=>T+ph-(v-y0)/(y1-y0)*ph;o.xtk=niceTicks(x0,x1).map(v=>({p:px(v),s:fmtN(v)}));const yt=yTicks(y0,y1,py);o.ytk=yt.ytk;o.suffix=yt.suffix;gridOps(ops,o);return{px,py}}
@@ -1023,7 +1041,31 @@ if(e.key=='Escape'&&fsOpen()){e.preventDefault();fsHide();return}
 if(fsOpen()&&(e.key=='ArrowRight'||e.key=='ArrowLeft')&&tag!='SELECT'){e.preventDefault();const o=[...$('ctype').options],i=o.findIndex(x=>x.value==$('ctype').value),j=(i+(e.key=='ArrowRight'?1:-1)+o.length)%o.length;$('ctype').value=o[j].value;$('ctype').dispatchEvent(new Event('change'));fsSyncTpl();return}
 if((e.key=='f'||e.key=='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();fsOpen()?fsHide():fsShow()}});
 
+
+/* ===== Leyendas y nombres de las series ===== */
+let lgSig='';
+const lgCount=()=>DATA?DATA.ys.length:cols.length;
+function lgDefault(j){const f=fileNames();return f&&f[j]!==undefined&&f[j]!==''?f[j]:valStr(j,'')}
+function renderLG(force){const n=lgCount(),list=$('lgList'),sig=[n,LG.mode,(fileNames()||[]).join('|'),cols.length].join('§');
+$('lgMode').value=LG.mode;$('lgPick').value=LG.pick;if(document.activeElement!==$('lgTitle'))$('lgTitle').value=LG.title||'';
+$('lgInfo').textContent=(fileNames()?'El archivo trae '+fileNames().length+' nombre(s) de columna. ':'El archivo no trae encabezados (o no hay datos cargados): se usan los valores de la escala. ')+(LG.mode=='file'?'Modo actual: nombres del archivo.':LG.mode=='custom'?'Modo actual: nombres que tú eliges (los vacíos usan el del archivo o el valor).':'Modo actual: valores automáticos.');
+if(!force&&sig===lgSig){list.querySelectorAll('input.lgn').forEach((e,j)=>{e.placeholder=lgDefault(j)});return}
+lgSig=sig;list.innerHTML='';const lim=Math.min(n,200);
+for(let j=0;j<lim;j++){const r=document.createElement('div');r.className='row';r.style.gap='6px';
+const sw=cols[Math.min(cols.length-1,Math.round(j*(cols.length-1)/Math.max(1,n-1)))]||[128,128,128];
+r.innerHTML=`<span style="width:26px;text-align:right;color:#778">${j+1}</span><i style="width:16px;height:16px;border-radius:3px;border:1px solid #888;background:${r2h(sw)};flex:none"></i><label title="Mostrar en la leyenda (modo «Solo las marcadas»)"><input type="checkbox" class="lgs"> leyenda</label><input type="text" class="lgn" style="flex:1;min-width:160px" placeholder="">`;
+const cb=r.querySelector('.lgs'),ti=r.querySelector('.lgn');cb.checked=LG.show[j]!==false;ti.value=LG.names[j]||'';ti.placeholder=lgDefault(j);
+cb.onchange=()=>{LG.show[j]=cb.checked;update()};
+ti.oninput=()=>{LG.names[j]=ti.value;if(LG.mode!='custom'){LG.mode='custom';$('lgMode').value='custom';$('lgInfo').textContent='Modo actual: nombres que tú eliges.'}update()};list.appendChild(r)}
+if(n>lim){const s=document.createElement('small');s.textContent='Se muestran las primeras '+lim+' filas.';list.appendChild(s)}}
+$('lgMode').onchange=()=>{LG.mode=$('lgMode').value;update()};$('lgPick').onchange=()=>{LG.pick=$('lgPick').value;update()};$('lgTitle').oninput=()=>{LG.title=$('lgTitle').value;update()};
+$('lgFromFile').onclick=()=>{const f=fileNames();if(!f){toast0('El archivo no trae nombres de columna.');return}LG.names=f.slice();LG.mode='custom';lgSig='';update()};
+$('lgFromVals').onclick=()=>{const n=lgCount();LG.names=Array.from({length:n},(_,j)=>valStr(Math.min(cols.length-1,Math.round(j*(cols.length-1)/Math.max(1,n-1))),''));LG.mode='custom';lgSig='';update()};
+$('lgClear').onclick=()=>{LG.names=[];LG.show=[];lgSig='';update()};
+$('lgUse').onclick=()=>{const t=$('lgPaste').value,L=t.split(/[\n;,\t]+/).map(s=>s.trim()).filter(s=>s!=='');if(!L.length)return;LG.names=L;LG.mode='custom';$('lgPaste').value='';lgSig='';update()};
+function toast0(m){$('lgInfo').textContent=m}
+
 loadHash();adjSync();
 
-refreshSaved();renderStops();renderPins();update();
+refreshSaved();renderStops();renderPins();renderLG(true);update();
 </script></body></html>
