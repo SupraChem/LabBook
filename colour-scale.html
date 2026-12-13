@@ -30,7 +30,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 .pstrip{display:flex;height:22px;border-radius:4px;overflow:hidden}.pstrip i{flex:1}
 .dark .pal{border-color:#3a4150}#autoLog{margin-top:6px;font-size:.88rem}#autoLog ul{margin:4px 0 0 18px;padding:0}
 #autoLog .box{border:1px solid #2a9d5c;border-radius:8px;padding:8px 12px;background:#2a9d5c14}
-</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}.gf,.gf2{padding:3px 10px;border-radius:999px}.gf.on,.gf2.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}.pinrow select,.pinrow input[type=text]{padding:4px}.gsub{font-size:.8rem;font-weight:600;margin:10px 0 3px;color:#556}.dark .gsub{color:#a5adbb}#extNote,#takeNote{display:block;margin-top:2px}#strip div.pin{outline:2px dashed #fffa;outline-offset:-5px}</style>
+</style><style>#adjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px;margin:8px 0}.adjr{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center}.adjr input[type=range]{width:100%;accent-color:#2a6fdb;height:22px}.adjr input[type=number]{width:62px}.adjr .tr{height:8px;border-radius:4px;grid-column:2;margin-top:-6px;opacity:.9}#adjCmp .strip{height:26px;margin:2px 0 6px}#adjCmp small{display:block}#strip div{cursor:copy}#strip div:hover{outline:2px solid #fff8;outline-offset:-2px}.flash{animation:fl .5s}@keyframes fl{from{filter:brightness(1.6)}to{filter:none}}.gf,.gf2{padding:3px 10px;border-radius:999px}.gf.on,.gf2.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}.pinrow select,.pinrow input[type=text]{padding:4px}.gsub{font-size:.8rem;font-weight:600;margin:10px 0 3px;color:#556}.dark .gsub{color:#a5adbb}#extNote,#takeNote{display:block;margin-top:2px}#strip div.pin{outline:2px dashed #fffa;outline-offset:-5px}#tplGal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0}.tplc{border:1px solid #ccd;border-radius:8px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;background:#fff}.dark .tplc{background:#1b2028;border-color:#3a4150}.tplc.on{border-color:#2a6fdb;box-shadow:0 0 0 2px #2a6fdb44}.tplc:hover{border-color:#2a6fdb}.tplc canvas{width:100%;height:auto;border-radius:4px;background:#fff;display:block;min-height:40px}.tplc span{font-size:.78rem}#tplPop{position:fixed;z-index:1500;pointer-events:none;background:#fff;color:#1b1f24;border:1px solid #889;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:8px;display:none}.dark #tplPop{background:#1b2028;color:#e6e8eb}#tplPop canvas{display:block;background:#fff;border-radius:4px}#tplPop b{display:block;margin-bottom:4px;font-size:.85rem}#fsBox{position:fixed;inset:0;z-index:2000;background:#f2f3f6;display:none;flex-direction:column}.dark #fsBox{background:#0d0f13}#fsBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid #ccd}.dark #fsBar{border-color:#3a4150}#fsBody{flex:1;overflow:auto;display:grid;place-items:center;padding:12px}#fsBody canvas{box-shadow:0 4px 24px rgba(0,0,0,.25);background:#fff;max-width:none}</style>
 </head><body>
 <div class="top"><h1>Generador de escalas de color</h1><div class="row"><button id="theme">🌙 Tema</button><button id="share">🔗 Copiar enlace</button><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="reset">↺ Restablecer</button></div></div>
 
@@ -106,6 +106,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <fieldset><legend>3. Figura científica: vista previa y edición</legend>
 <div class="row"><label>Cargar espectros (CSV/TSV):</label><input type="file" id="csvFile" accept=".csv,.tsv,.txt"><button id="clearData">Quitar datos</button><button id="nFromData">N = n° de espectros</button><label><input type="checkbox" id="norm"> Normalizar (máx. = 1)</label></div>
 <small id="dataInfo">Mostrando espectros simulados. Formato: 1ª columna = eje X; cada columna siguiente = un espectro; encabezado opcional (se usa como etiqueta). Separador: coma, punto y coma o tabulador.</small>
+<details id="tplDet" open style="margin:6px 0"><summary><b>Galería de plantillas</b> — pasa el cursor para ver la figura grande; clic para usarla</summary><div id="tplGal"></div></details>
 <div class="row"><label>Tipo de gráfico (plantilla):</label><select id="ctype">
 <option value="spec">Espectros (líneas)</option><option value="bar">Barras agrupadas con error</option><option value="scatter">Dispersión + ajuste lineal (Stern–Volmer)</option>
 <option value="iso">Isoterma de unión / titulación (puntos + curva)</option><option value="decay">Decaimiento / cinética</option><option value="time">Líneas con marcadores (serie temporal)</option>
@@ -147,6 +148,7 @@ body.dark{background:#14171c;color:#e6e8eb}.dark fieldset{border-color:#3a4150}.
 <label>Largo de ticks (pt):</label><input type="number" id="tkl" step="0.1" min="0" max="10" placeholder="auto"><label>Bins del histograma:</label><input type="number" id="hbins" value="12" min="3" max="60">
 <label>Vista previa como:</label><select id="cvdView"><option value="none">Normal</option><option value="Protanopía">Protanopía</option><option value="Deuteranopía">Deuteranopía</option><option value="Tritanopía">Tritanopía</option><option value="gray">Escala de grises</option></select><small>(solo vista previa; no cambia lo exportado)</small></div>
 </fieldset>
+<div class="row" id="fsRow"><button id="fsBtn" title="Atajo: F">⛶ Ver el gráfico en pantalla completa</button><small>En pantalla completa: ← → cambian de plantilla · Esc cierra.</small></div>
 <canvas id="cv" width="900" height="340"></canvas>
 <div class="row"><b>Descargar figura:</b><span id="expPlot"></span></div>
 <div class="row"><label>Resolución:</label><select id="dpi"><option>72</option><option>150</option><option selected>300</option><option>600</option><option>1200</option></select>
@@ -262,7 +264,7 @@ let s='';const strip=a=>`<div class="strip">${a.map(c=>`<div style="background:$
 s+=`<b>Original</b>${strip(cols)}`;
 for(const k in CB)s+=`<b>${k}</b>${strip(cols.map(c=>simCB(c,CB[k])))}`;
 s+=`<b>Escala de grises</b>${strip(cols.map(gray))}`;$('sims').innerHTML=s;
-syncVList();drawPlot($('cv'));analyze();snap();saveHash()}
+syncVList();drawPlot($('cv'));analyze();snap();saveHash();if(typeof tplSched=='function'){tplSched();fsRefresh()}}
 
 function pinSpan(sp,P,n){let tS=0,tE=1;if(!$('pinTrim').checked||!P.size)return[0,1];const TH=Math.max(2,+$('pinTh').value||15),rv=$('rev').checked,f0=P.get(0),fl=P.get(n-1),near=(t,hex)=>dE(interp(t,sp).map(v=>clamp(v)),h2r(hex))<TH;
 const scan=(hex,fromStart)=>{if(!near(fromStart?0:1,hex))return null;for(let k=1;k<=400;k++){const t=fromStart?k/400:1-k/400;if(!near(t,hex))return t}return null};
@@ -986,6 +988,40 @@ exact=mode=='best'?bestSubset(L,k):L.slice(0,k);$('n').value=k;note.textContent=
 $('takeBest').onclick=()=>takeN('best');$('takeFirst').onclick=()=>takeN('first');
 document.querySelectorAll('.gf').forEach(b=>b.onclick=()=>{GF.t=b.dataset.t;GF.s=0;document.querySelectorAll('.gf').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.gf2').forEach(x=>x.classList.toggle('on',x.dataset.s=='0'));buildGallery($('gsearch').value)});
 document.querySelectorAll('.gf2').forEach(b=>b.onclick=()=>{GF.s=+b.dataset.s;document.querySelectorAll('.gf2').forEach(x=>x.classList.toggle('on',x==b));buildGallery($('gsearch').value)});
+
+
+/* ===== Galería de plantillas con previsualización y pantalla completa ===== */
+const TPL_LB={spec:['Wavelength (nm)','Fluorescence intensity (a.u.)'],bar:['Sample','Response (a.u.)'],scatter:['[Quencher] (mM)','F^{0}/F'],iso:['[Guest] (µM)','Δ Signal (a.u.)'],decay:['Time (ns)','Normalized counts'],time:['Time (min)','Conversion (%)'],area:['Time (min)','Population (%)'],heat:['Condition','Sample']};
+function tplDocFor(t){const sel=$('ctype'),o=[sel.value,$('xl').value,$('yl').value,$('ylog').checked];let d=null;try{sel.value=t;const l=TPL_LABELS[t];if(l){$('xl').value=l[0];$('yl').value=l[1]}$('ylog').checked=t=='decay';d=plotDoc()}catch(e){console.warn('plantilla',t,e)}finally{sel.value=o[0];$('xl').value=o[1];$('yl').value=o[2];$('ylog').checked=o[3]}return d}
+function paintTpl(t,cv,pxW){const d=tplDocFor(t);if(!d)return false;renderCanvas(simOps(d.ops,$('cvdView').value),d.W,d.H,pxW/d.W,cv,d.fam);return d}
+const dprx=()=>Math.max(1,window.devicePixelRatio||1);
+function buildTplGal(){const g=$('tplGal');g.innerHTML='';[...$('ctype').options].forEach(o=>{const c=document.createElement('div');c.className='tplc'+(o.value==$('ctype').value?' on':'');c.dataset.t=o.value;c.innerHTML='<canvas></canvas><span></span>';c.querySelector('span').textContent=o.textContent;g.appendChild(c);
+c.onmouseenter=()=>showTplPop(c);c.onmousemove=e=>placeTplPop(e);c.onmouseleave=hideTplPop;c.onclick=()=>{hideTplPop();$('ctype').value=o.value;$('ctype').dispatchEvent(new Event('change'));document.querySelectorAll('#tplGal .tplc').forEach(x=>x.classList.toggle('on',x.dataset.t==o.value))}})}
+let tplTimer=0;function tplSched(){clearTimeout(tplTimer);tplTimer=setTimeout(tplPaintAll,500)}
+function tplPaintAll(){const det=$('tplDet');if(!det||!det.open)return;const cards=[...document.querySelectorAll('#tplGal .tplc')];cards.forEach(c=>c.classList.toggle('on',c.dataset.t==$('ctype').value));let i=0;const step=()=>{if(i>=cards.length)return;const c=cards[i++];try{paintTpl(c.dataset.t,c.querySelector('canvas'),Math.round(160*dprx()))}catch(e){}setTimeout(step,0)};step()}
+const pop=document.createElement('div');pop.id='tplPop';pop.innerHTML='<b></b><canvas></canvas>';document.body.appendChild(pop);
+function showTplPop(c){const cv=pop.querySelector('canvas'),w=Math.min(560,Math.round(window.innerWidth*0.45));pop.querySelector('b').textContent=c.querySelector('span').textContent;const d=paintTpl(c.dataset.t,cv,Math.round(w*dprx()));if(!d)return;cv.style.width=w+'px';cv.style.height='auto';pop.style.display='block'}
+function placeTplPop(e){const r=pop.getBoundingClientRect();let x=e.clientX+18,y=e.clientY+18;if(x+r.width>window.innerWidth-8)x=e.clientX-r.width-18;if(x<8)x=8;if(y+r.height>window.innerHeight-8)y=window.innerHeight-r.height-8;if(y<8)y=8;pop.style.left=x+'px';pop.style.top=y+'px'}
+function hideTplPop(){pop.style.display='none'}
+$('tplDet').addEventListener('toggle',()=>{if($('tplDet').open)tplPaintAll()});
+buildTplGal();setTimeout(tplPaintAll,200);
+const fsBox=document.createElement('div');fsBox.id='fsBox';
+fsBox.innerHTML='<div id="fsBar"><b>Gráfico a pantalla completa</b><span style="flex:1"></span><label>Plantilla</label><select id="fsTpl"></select><label>Zoom</label><select id="fsZoom"><option value="fit">Ajustar a la pantalla</option><option value="1">100 % (tamaño real)</option><option value="1.5">150 %</option><option value="2">200 %</option></select><label>Vista</label><select id="fsCvd"><option value="none">Normal</option><option value="Protanopía">Protanopía</option><option value="Deuteranopía">Deuteranopía</option><option value="Tritanopía">Tritanopía</option><option value="gray">Escala de grises</option></select><button id="fsSys" title="Oculta también la interfaz del navegador">⛶ Pantalla del sistema</button><button id="fsClose">✕ Cerrar (Esc)</button></div><div id="fsBody"><canvas id="fsCv"></canvas></div>';document.body.appendChild(fsBox);
+const fsOpen=()=>fsBox.style.display=='flex';
+function fsRender(){if(!fsOpen())return;const d=plotDoc(),body=$('fsBody'),css=96/72,aw=body.clientWidth-30,ah=body.clientHeight-30,z=$('fsZoom').value,zz=z=='fit'?Math.min(aw/(d.W*css),ah/(d.H*css)):+z,cv=$('fsCv');
+renderCanvas(simOps(d.ops,$('fsCvd').value),d.W,d.H,css*zz*dprx(),cv,d.fam);cv.style.width=(d.W*css*zz)+'px';cv.style.height=(d.H*css*zz)+'px'}
+function fsRefresh(){if(fsOpen())fsRender()}
+function fsSyncTpl(){const s=$('fsTpl');if(!s.options.length)[...$('ctype').options].forEach(o=>s.appendChild(new Option(o.textContent,o.value)));s.value=$('ctype').value}
+function fsShow(){fsSyncTpl();$('fsCvd').value=$('cvdView').value;fsBox.style.display='flex';fsRender()}
+function fsHide(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});fsBox.style.display='none'}
+$('fsBtn').onclick=()=>{fsShow()};$('fsClose').onclick=fsHide;$('fsZoom').onchange=fsRender;$('fsCvd').onchange=fsRender;
+$('fsTpl').onchange=()=>{$('ctype').value=$('fsTpl').value;$('ctype').dispatchEvent(new Event('change'))};
+$('fsSys').onclick=()=>{const f=fsBox.requestFullscreen?fsBox.requestFullscreen():null;if(f&&f.catch)f.catch(()=>{$('fsSys').textContent='No disponible aquí';setTimeout(()=>$('fsSys').textContent='⛶ Pantalla del sistema',2000)})};
+window.addEventListener('resize',fsRefresh);document.addEventListener('fullscreenchange',()=>setTimeout(fsRender,100));
+document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tag)&&!fsOpen())return;
+if(e.key=='Escape'&&fsOpen()){e.preventDefault();fsHide();return}
+if(fsOpen()&&(e.key=='ArrowRight'||e.key=='ArrowLeft')&&tag!='SELECT'){e.preventDefault();const o=[...$('ctype').options],i=o.findIndex(x=>x.value==$('ctype').value),j=(i+(e.key=='ArrowRight'?1:-1)+o.length)%o.length;$('ctype').value=o[j].value;$('ctype').dispatchEvent(new Event('change'));fsSyncTpl();return}
+if((e.key=='f'||e.key=='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(tag)){e.preventDefault();fsOpen()?fsHide():fsShow()}});
 
 loadHash();adjSync();
 
