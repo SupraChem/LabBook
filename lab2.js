@@ -6,13 +6,14 @@
 if(window.__lab2)return;window.__lab2=1;
 const L2=window.ccLab2=window.ccLab2||{};
 const VIEWS={
+ fig:{n:'Figuras',f:'lab2_fig.js',m:'fig',i:'📈',t:'Figuras para publicación'},
  fq:{n:'Fórmulas',f:'lab2_fq.js',m:'fq',i:'🧮',t:'Fórmulas de fotofísica y supramolecular'},
  fit:{n:'Ajuste de datos',f:'lab2_fit.js',m:'fit',i:'📉',t:'Ajuste de datos'},
  serie:{n:'Series',f:'lab2_doc.js',m:'serie',i:'📚',t:'Series de páginas'},
  stat:{n:'Estadísticas',f:'lab2_doc.js',m:'stat',i:'📊',t:'Estadísticas y copias de seguridad'},
  cita:{n:'Verificar citas',f:'lab2_doc.js',m:'cita',i:'🔎',t:'Verificar referencias'},
  tag:{n:'Etiquetas',f:'lab2_doc.js',m:'tag',i:'🏷️',t:'Etiquetas'}};
-const NAVV=['fq','fit','serie','stat','cita'];
+const NAVV=['fig','fq','fit','serie','stat','cita'];
 const css=document.createElement('style');css.textContent=`
 #tgBox{padding:0 12px 4px}#tgBox .tgh,.tg-fold{display:flex;align-items:center;gap:6px;padding:8px 2px 4px;font-size:.66rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);cursor:pointer;font-weight:700;user-select:none}
 #tgBox .tgh:hover,.tg-fold:hover{color:var(--text)}.tgh .ch,.tg-fold .ch{display:inline-block;transition:transform .18s;font-size:.7rem}.tgh.cl .ch,.tg-fold.cl .ch{transform:rotate(-90deg)}
@@ -69,9 +70,11 @@ function tagBox(){const sb=document.getElementById('sb');if(!sb)return;let box=d
 let raf=0;const body0=document.getElementById('sbBody');
 if(body0&&window.MutationObserver)new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;try{tagBox()}catch(e){}})}).observe(body0,{childList:true});
 /* ---------- menú: elementos nuevos ---------- */
-function migrate(){try{const s=S.meta&&S.meta.settings;if(!s||!Array.isArray(s.navCfg)||s.navLab2)return;
+function migrate(){try{const s=S.meta&&S.meta.settings;if(!s||!Array.isArray(s.navCfg))return;let ch=false;
  const add=(g,items)=>{const grp=s.navCfg.find(x=>x.n==g);if(!grp)return;items.forEach(i=>{if(!s.navCfg.some(x=>x.i.includes(i)))grp.i.push(i)})};
- add('Laboratorio',['Fórmulas','Ajuste de datos']);add('Info',['Series','Estadísticas','Verificar citas']);s.navLab2=1;saveMeta()}catch(e){}}
+ if(!s.navLab2){add('Laboratorio',['Fórmulas','Ajuste de datos']);add('Info',['Series','Estadísticas','Verificar citas']);s.navLab2=1;ch=true}
+ if(!s.navLab3){add('Laboratorio',['Figuras']);s.navLab3=1;ch=true}
+ if(ch)saveMeta()}catch(e){}}
 const _rn=renderNav;renderNav=function(){migrate();_rn.apply(this,arguments);const nav=document.getElementById('nav');if(!nav)return;const trash=nav.lastElementChild;
  NAVV.forEach(k=>{const d=VIEWS[k];nav.insertBefore(h('div',{class:'nav'+(S.view==k?' on':''),onclick:()=>setView(k)},h('span',{style:'display:inline-flex;width:18px;justify-content:center'},d.i),h('span',{},d.n)),trash)});
  try{tagBox()}catch(e){console.error(e)}};

@@ -1,4 +1,16 @@
-Cuaderno científico
+Cuaderno científico · actualización lab2 (v22)
 
-Sube esta carpeta completa («cuaderno») a la raíz de tu repositorio de GitHub.
-URL resultante: https://suprachem.github.io/Colour-Scale/cuaderno/
+NUEVOS (subir a la carpeta del cuaderno, junto a index.html):
+  lab2_figcore.js   (núcleo de Figuras: procesado, picos, estadística, color, SVG)
+  lab2_fig.js       (sección «Figuras» para publicación)
+
+REEMPLAZAN a los de la entrega anterior:
+  lab2.js           (agrega «Figuras» al menú)
+  sw.js             (CACHE = cuaderno-v22; precarga los módulos nuevos)
+
+Sin cambios respecto a la entrega anterior (súbelos solo si aún no lo hiciste):
+  lab2_fq.js  lab2_fit.js  lab2_doc.js  lab2_cmp.js  lab2_cat.js
+Opcional: compuestos_tratado.csv  (Compuestos > Importar CSV)
+
+No se modifica index.html, menu.js ni colour-scale.html.
+Tras subir, abre la app y recarga dos veces (el service worker nuevo se activa en la primera).
