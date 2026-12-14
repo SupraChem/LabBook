@@ -1,10 +1,17 @@
-Cuaderno científico · versión v31 (almacenamiento en la nube)
+Cuaderno científico · versión v32 (final)
 
 SUBIR a la carpeta del cuaderno (junto a index.html), reemplazando los existentes:
-  store.js (NUEVO)   colour-scale.html   lab2_fig.js   lab2_fig_x.js   sw.js (CACHE = cuaderno-v31)
+  colour-scale.html  lab2_figcore.js  lab2_fig.js  lab2_fig_x.js  store.js  sw.js (CACHE = cuaderno-v32)
 
-Sin cambios respecto a v30: colour.js lab2.js lab2_fq.js lab2_fit.js lab2_doc.js lab2_cmp.js lab2_cat.js lab2_figcore.js
+Sin cambios respecto a v31 (súbelos solo si aún no están):
+  colour.js lab2.js lab2_fq.js lab2_fit.js lab2_doc.js lab2_cmp.js lab2_cat.js
 
-No hay que cambiar nada en Supabase: usa la tabla «items» y la función push_items que ya existen
-(kind = «store»). Requiere haber iniciado sesión en «Sincronización» de LabBook.
-Tras subir, recarga la app dos veces.
+Novedades v32:
+  Colour Scale: repetir la escala para más curvas (misma secuencia / ida y vuelta / luminosidad por vuelta),
+  recetas completas de escala, deshacer «Automático», perfil ICC CMYK, registro de colores compartido,
+  ayuda y novedades, accesibilidad y diseño adaptable.
+  Figuras: repetir la paleta (ciclos, trazos discontinuos), PDF vectorial, mapa de calor, barras apiladas,
+  importar .xlsx y JCAMP-DX, diagnóstico de archivos no reconocidos, validación del motor de ajuste,
+  ayuda y novedades, accesibilidad por teclado y diseño adaptable.
+
+No hay que cambiar nada en Supabase. Tras subir, recarga la app dos veces.

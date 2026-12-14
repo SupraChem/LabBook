@@ -1,7 +1,7 @@
-// Service worker del Cuaderno científico (v31): funciona sin conexión, se actualiza solo y agrega los complementos.
+// Service worker del Cuaderno científico (v32): funciona sin conexión, se actualiza solo y agrega los complementos.
 // Estrategia: documentos = red primero (4 s) y caché de respaldo; scripts e iconos = caché inmediata + actualización en segundo plano;
 // librerías de jsDelivr = caché primero. Al subir cambios, aumenta el número de CACHE para forzar la actualización.
-const CACHE='cuaderno-v31',
+const CACHE='cuaderno-v32',
 ADD=['sync.js','store.js','features.js','datos.js','glosario.js','biblioteca.js','agenda.js','herramientas.js','notas.js','libreria.js','lector.js','compuestos.js','colour.js','lab2.js','menu.js'],
 LAZY=['lab2_fq.js','lab2_fit.js','lab2_doc.js','lab2_cmp.js','lab2_cat.js','lab2_figcore.js','lab2_fig.js','lab2_fig_x.js'],
 CORE=['./','index.html','colour-scale.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png'];
