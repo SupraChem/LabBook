@@ -1,17 +1,13 @@
-Cuaderno científico · versión v32 (final)
+Cuaderno científico · v35
 
-SUBIR a la carpeta del cuaderno (junto a index.html), reemplazando los existentes:
-  colour-scale.html  lab2_figcore.js  lab2_fig.js  lab2_fig_x.js  store.js  sw.js (CACHE = cuaderno-v32)
+A) SUBIR a la carpeta del cuaderno (junto a index.html), reemplazando los existentes:
+   seguridad.js  exportar.js  proyectos.js  menu2.js  colour-scale.html  sw.js (CACHE = cuaderno-v35)
+   (el orden de carga en sw.js es ... seguridad.js, exportar.js, proyectos.js, menu.js, menu2.js)
 
-Sin cambios respecto a v31 (súbelos solo si aún no están):
-  colour.js lab2.js lab2_fq.js lab2_fit.js lab2_doc.js lab2_cmp.js lab2_cat.js
+B) Herramientas de desarrollo (opcional, para el repositorio): carpeta devkit/
+   Copia su contenido a la raíz del repositorio: src/, tools/, tests/, .github/, package.json, requirements.txt,
+   build.config.json, .prettierrc, README_DEV.md. Ver README_DEV.md.
 
-Novedades v32:
-  Colour Scale: repetir la escala para más curvas (misma secuencia / ida y vuelta / luminosidad por vuelta),
-  recetas completas de escala, deshacer «Automático», perfil ICC CMYK, registro de colores compartido,
-  ayuda y novedades, accesibilidad y diseño adaptable.
-  Figuras: repetir la paleta (ciclos, trazos discontinuos), PDF vectorial, mapa de calor, barras apiladas,
-  importar .xlsx y JCAMP-DX, diagnóstico de archivos no reconocidos, validación del motor de ajuste,
-  ayuda y novedades, accesibilidad por teclado y diseño adaptable.
-
+Novedades v35: Proyectos y Búsqueda global, menú lateral v2 (nueva distribución, fijados, recientes, teclado, búsqueda
+global en Ctrl+K con ⇧↵), interfaz nueva de Colour Scale, y lo de v34 (Seguridad y Exportar).
 No hay que cambiar nada en Supabase. Tras subir, recarga la app dos veces.

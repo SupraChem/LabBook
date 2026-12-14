@@ -39,7 +39,40 @@ dialog#helpDlg{max-width:760px;width:92vw;border:1px solid #889;border-radius:12
 @media(max-width:760px){body{margin:8px auto;padding:0 8px}fieldset{padding:8px}.row{gap:6px}button,select,input[type=number],input[type=text]{min-height:40px}table{display:block;overflow-x:auto}.adjr{grid-template-columns:76px 1fr 58px}.adjr input[type=number]{width:100%;min-width:0;box-sizing:border-box}#tplPop,#fxPop{display:none!important}.ggrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.top h1{font-size:1.15rem}.stat{grid-template-columns:1fr 1fr}#gallery{max-height:300px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-</head><body>
+<style id="uiv2">
+:root{--cs-bg:#f3f4f8;--cs-card:#fff;--cs-line:#e0e4ec;--cs-acc:#2a6fdb;--cs-r:14px;--cs-sh:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.05);--cs-topH:56px;--cs-navH:44px}
+body.dark{--cs-bg:#0f1217;--cs-card:#181c23;--cs-line:#2a303b;--cs-sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25)}
+html{scroll-behavior:smooth}
+body{background:var(--cs-bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;line-height:1.45;margin:0 auto;padding:0 20px 48px;max-width:1600px}
+.top{position:sticky;top:0;z-index:60;margin:0 -20px;padding:10px 20px;background:color-mix(in srgb,var(--cs-bg) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--cs-line)}
+.top h1{margin:0;font-size:1.12rem;display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.top h1::before{content:'';width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#ff9f0a,#34c759 45%,#2a6fdb 75%,#af52de);box-shadow:0 2px 8px rgba(42,111,219,.35);flex:none}
+.top .row{margin:0;gap:6px}.top .row button{padding:6px 12px;font-size:.84rem}
+#secNav{position:sticky;top:var(--cs-topH);z-index:50;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 2px;margin:0 0 12px;background:color-mix(in srgb,var(--cs-bg) 90%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);scrollbar-width:thin}
+#secNav a{flex:none;padding:5px 13px;border-radius:99px;font-size:.82rem;text-decoration:none;color:inherit;background:var(--cs-card);border:1px solid var(--cs-line);cursor:pointer;white-space:nowrap}
+#secNav a:hover{border-color:var(--cs-acc)}#secNav a.on{background:var(--cs-acc);border-color:var(--cs-acc);color:#fff}
+#secNav .sp{flex:1;min-width:8px}#secNav button{flex:none;font-size:.78rem;padding:4px 10px}
+fieldset{background:var(--cs-card);border:1px solid var(--cs-line);border-radius:var(--cs-r);box-shadow:var(--cs-sh);padding:12px 18px 14px;margin:0 0 14px;scroll-margin-top:calc(var(--cs-topH) + var(--cs-navH) + 8px);min-width:0}
+legend{font-size:.98rem;font-weight:650;padding:0 8px;cursor:pointer;user-select:none;border-radius:8px}
+legend::before{content:'▾';display:inline-block;margin-right:7px;color:var(--cs-acc);transition:transform .15s}
+legend:hover{color:var(--cs-acc)}
+fieldset.collapsed>*:not(legend){display:none!important}fieldset.collapsed legend::before{transform:rotate(-90deg)}fieldset.collapsed{padding-bottom:4px}
+button,select{border-radius:10px;border:1px solid var(--cs-line);background:color-mix(in srgb,var(--cs-card) 80%,#8a94a6 14%);transition:background .12s,border-color .12s,transform .06s}
+button:hover:not(:disabled),select:hover{border-color:var(--cs-acc)}button:active:not(:disabled){transform:scale(.98)}
+input[type=text],input[type=number],textarea{border:1px solid var(--cs-line);border-radius:9px;background:var(--cs-card);color:inherit}
+.gf.on,.gf2.on{background:var(--cs-acc)!important;color:#fff!important}
+.stat div{border-radius:12px;border-color:var(--cs-line);background:color-mix(in srgb,var(--cs-card) 94%,#8a94a6)}
+.pal,.tplc{border-radius:12px;border-color:var(--cs-line)}
+details{border-radius:10px}details>summary{padding:4px 0}
+#wrap{display:block}
+#dock{background:var(--cs-card);border:1px solid var(--cs-line);border-radius:var(--cs-r);box-shadow:var(--cs-sh);padding:12px 14px;margin:0 0 14px;min-width:0}
+#dock .dk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}#dock .dk-h small{color:#8a94a6}
+#dock .strip.big{height:64px;border-radius:10px}#dock canvas{width:100%;height:auto;margin-top:6px}
+@media(min-width:1180px){#wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,540px);gap:20px;align-items:start}#dock{position:sticky;top:calc(var(--cs-topH) + var(--cs-navH) + 10px);max-height:calc(100vh - var(--cs-topH) - var(--cs-navH) - 24px);overflow:auto;margin:0}}
+@media(max-width:1179px){#dock{order:-1}#wrap{display:flex;flex-direction:column}#dock .strip.big{height:52px}}
+@media(max-width:760px){body{padding:0 10px 40px}.top{margin:0 -10px;padding:8px 10px}.top .row{overflow-x:auto;flex-wrap:nowrap;max-width:100%}.top .row button{flex:none}.top h1{font-size:1rem}#secNav{top:var(--cs-topH)}fieldset{padding:10px 12px 12px}}
+@media print{.top,#secNav{position:static}#dock{position:static}}
+</style></head><body>
 <div class="top"><h1>Generador de escalas de color</h1><div class="row"><button id="helpBtn" title="Ayuda y novedades">❔ Ayuda</button><button id="theme">🌙 Tema</button><button id="share">🔗 Copiar enlace</button><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="reset">↺ Restablecer</button></div></div>
 
 <fieldset><legend>1. Colores base</legend>
@@ -1266,4 +1299,26 @@ let a11yT=0;new MutationObserver(()=>{clearTimeout(a11yT);a11yT=setTimeout(a11y,
 loadHash();adjSync();
 
 refreshSaved();renderStops();renderPins();renderLG(true);update();
+</script><script id="uiv2js">
+(function(){'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],top=$('.top');if(!top||document.getElementById('wrap'))return;
+const KEY='cs_ui_v2',st=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}})(),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};st.collapsed=st.collapsed||[];
+const strip=$('#strip'),warn=$('#warnRow'),fix=$('#fixCon')&&$('#fixCon').closest('.row'),cv=$('#cv'),fsr=$('#fsRow');
+const wrap=document.createElement('div');wrap.id='wrap';const main=document.createElement('main');main.id='mainCol';const dock=document.createElement('aside');dock.id='dock';dock.setAttribute('aria-label','Vista previa de la escala');dock.innerHTML='<div class="dk-h"><b>Vista previa</b><small>se actualiza al instante</small></div>';
+[strip,warn,fix,cv,fsr].forEach(e=>e&&dock.append(e));
+const kids=[...document.body.children].filter(e=>e!==top&&!/^(SCRIPT|STYLE|LINK)$/.test(e.tagName));document.body.insertBefore(wrap,kids[0]||null);kids.forEach(e=>main.append(e));wrap.append(main,dock);
+/* navegación por secciones */
+const NAMES={'1':'Colores','1b':'Categórico','2':'Divisiones','2b':'Ajuste','3':'Figura','4':'Barra de color','5':'Daltonismo','6':'Uniformidad','7':'Exportar'};
+const nav=document.createElement('nav');nav.id='secNav';nav.setAttribute('aria-label','Secciones');top.after(nav);const links=[];
+$$('fieldset').forEach(fs=>{const lg=fs.querySelector(':scope > legend');if(!lg)return;const m=/^\s*(\d+b?)\./.exec(lg.textContent);if(!m)return;const key=m[1];fs.id='sec-'+key;fs.dataset.k=key;
+ lg.setAttribute('role','button');lg.setAttribute('tabindex','0');const apply=c=>{fs.classList.toggle('collapsed',c);lg.setAttribute('aria-expanded',c?'false':'true')};apply(st.collapsed.includes(key));
+ const tog=()=>{const c=!fs.classList.contains('collapsed');apply(c);st.collapsed=c?[...new Set([...st.collapsed,key])]:st.collapsed.filter(x=>x!==key);save()};lg.addEventListener('click',tog);lg.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tog()}});
+ const a=document.createElement('a');a.textContent=NAMES[key]||lg.textContent.replace(/^\s*\d+b?\.\s*/,'').slice(0,18);a.href='#sec-'+key;a.addEventListener('click',e=>{e.preventDefault();if(fs.classList.contains('collapsed')){apply(false);st.collapsed=st.collapsed.filter(x=>x!==key);save()}fs.scrollIntoView({behavior:'smooth',block:'start'})});nav.append(a);links.push([a,fs])});
+const sp=document.createElement('span');sp.className='sp';nav.append(sp);
+const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',f);return b};
+const all=c=>{$$('fieldset[data-k]').forEach(fs=>{fs.classList.toggle('collapsed',c);const lg=fs.querySelector(':scope > legend');lg&&lg.setAttribute('aria-expanded',c?'false':'true')});st.collapsed=c?$$('fieldset[data-k]').map(f=>f.dataset.k):[];save()};
+nav.append(mk('Expandir todo',()=>all(false)),mk('Contraer todo',()=>all(true)));
+const setH=()=>{document.documentElement.style.setProperty('--cs-topH',top.offsetHeight+'px');document.documentElement.style.setProperty('--cs-navH',nav.offsetHeight+'px')};setH();addEventListener('resize',setH);setTimeout(setH,300);
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(([a,f])=>a.classList.toggle('on',f===e.target))}})},{rootMargin:'-130px 0px -65% 0px'});links.forEach(([a,f])=>io.observe(f))}
+})();
 </script></body></html>
