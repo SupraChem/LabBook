@@ -1,16 +1,10 @@
-Cuaderno científico · actualización lab2 (v22)
+Cuaderno científico · versión v31 (almacenamiento en la nube)
 
-NUEVOS (subir a la carpeta del cuaderno, junto a index.html):
-  lab2_figcore.js   (núcleo de Figuras: procesado, picos, estadística, color, SVG)
-  lab2_fig.js       (sección «Figuras» para publicación)
+SUBIR a la carpeta del cuaderno (junto a index.html), reemplazando los existentes:
+  store.js (NUEVO)   colour-scale.html   lab2_fig.js   lab2_fig_x.js   sw.js (CACHE = cuaderno-v31)
 
-REEMPLAZAN a los de la entrega anterior:
-  lab2.js           (agrega «Figuras» al menú)
-  sw.js             (CACHE = cuaderno-v22; precarga los módulos nuevos)
+Sin cambios respecto a v30: colour.js lab2.js lab2_fq.js lab2_fit.js lab2_doc.js lab2_cmp.js lab2_cat.js lab2_figcore.js
 
-Sin cambios respecto a la entrega anterior (súbelos solo si aún no lo hiciste):
-  lab2_fq.js  lab2_fit.js  lab2_doc.js  lab2_cmp.js  lab2_cat.js
-Opcional: compuestos_tratado.csv  (Compuestos > Importar CSV)
-
-No se modifica index.html, menu.js ni colour-scale.html.
-Tras subir, abre la app y recarga dos veces (el service worker nuevo se activa en la primera).
+No hay que cambiar nada en Supabase: usa la tabla «items» y la función push_items que ya existen
+(kind = «store»). Requiere haber iniciado sesión en «Sincronización» de LabBook.
+Tras subir, recarga la app dos veces.
