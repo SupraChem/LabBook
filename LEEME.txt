@@ -1,13 +1,15 @@
-Cuaderno científico · v35
+Cuaderno científico · v36
 
 A) SUBIR a la carpeta del cuaderno (junto a index.html), reemplazando los existentes:
-   seguridad.js  exportar.js  proyectos.js  menu2.js  colour-scale.html  sw.js (CACHE = cuaderno-v35)
-   (el orden de carga en sw.js es ... seguridad.js, exportar.js, proyectos.js, menu.js, menu2.js)
+   NUEVOS:        quimica.js  constantes.js  rmn.js  vigilancia.js  escritura.js  nube.js
+   ACTUALIZADOS:  seguridad.js  menu2.js  lab2_fig_x.js  sw.js (CACHE = cuaderno-v36)
+   SI AÚN NO LOS SUBISTE (v34/v35):  exportar.js  proyectos.js  colour-scale.html
 
-B) Herramientas de desarrollo (opcional, para el repositorio): carpeta devkit/
-   Copia su contenido a la raíz del repositorio: src/, tools/, tests/, .github/, package.json, requirements.txt,
-   build.config.json, .prettierrc, README_DEV.md. Ver README_DEV.md.
+B) EJECUTAR UNA VEZ en Supabase → SQL Editor (no se sube al repositorio):
+   supabase_backups.sql   (crea el depósito privado «backups» para las copias en la nube)
 
-Novedades v35: Proyectos y Búsqueda global, menú lateral v2 (nueva distribución, fijados, recientes, teclado, búsqueda
-global en Ctrl+K con ⇧↵), interfaz nueva de Colour Scale, y lo de v34 (Seguridad y Exportar).
-No hay que cambiar nada en Supabase. Tras subir, recarga la app dos veces.
+C) NO SUBIR: archivos que empiezan con «t_» (pruebas) ni t_cloud.zip.
+
+D) Opcional (desarrollo): carpeta devkit/ con src/, tools/, tests/ y .github/ (ver README_DEV.md).
+
+Después de subir, recarga la app dos veces. No hay que cambiar nada más en Supabase.
